@@ -1,0 +1,468 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101713"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Health20</title><style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101713;
+  color: #edf5ef;
+  font: 16px -apple-system, BlinkMacSystemFont, sans-serif;
+}
+main {
+  max-width: 620px;
+  margin: auto;
+  padding: calc(20px + env(safe-area-inset-top)) 18px 110px;
+  overflow-wrap: anywhere;
+}
+h1 { font-size: 32px; letter-spacing: -1px; }
+h2 { font-size: 20px; }
+small, .muted { color: #a5b6aa; }
+header { color: #8ee0a6; font-weight: 800; letter-spacing: 3px; }
+section {
+  min-width: 0;
+  background: #1d2922;
+  border: 1px solid #304036;
+  border-radius: 18px;
+  padding: 16px;
+  margin: 12px 0;
+}
+button, input, select {
+  font: inherit;
+  color: inherit;
+  background: #283b30;
+  border: 1px solid #415648;
+  border-radius: 10px;
+  padding: 12px;
+}
+button, input:not([type=checkbox]), select {
+  min-height: 44px;
+  max-width: 100%;
+}
+button { min-width: 44px; cursor: pointer; }
+button.active, .primary {
+  background: #8ee0a6;
+  color: #102016;
+  font-weight: 700;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #17221b;
+  padding: 8px 2px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid #405044;
+}
+.nav-items { display: flex; justify-content: center; }
+.nav-items button {
+  flex: 1;
+  max-width: 120px;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  padding: 9px 2px;
+}
+.nav-items button.active { background: #8ee0a6; }
+nav b { display: block; font-size: 22px; margin-bottom: 5px; }
+.menu-toggle { display: none; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.grid section { margin: 0; }
+.big { font-size: 27px; font-weight: 700; display: block; margin: 8px 0; }
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: 4px;
+}
+.days button { padding: 10px 2px; font-size: 13px; }
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 12px 0;
+  border-bottom: 1px solid #34463a;
+  cursor: pointer;
+}
+input[type=checkbox] {
+  accent-color: #8ee0a6;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+label.check:focus-within { outline: 2px solid #8ee0a6; outline-offset: 2px; }
+input[type=number], input[type=date] {
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 12px;
+}
+input[type=file] { min-width: 0; padding-block: 4px; vertical-align: middle; }
+input[type=file]::file-selector-button {
+  font: inherit;
+  min-width: 44px;
+  min-height: 44px;
+}
+progress { width: 100%; accent-color: #8ee0a6; height: 12px; }
+p { line-height: 1.5; }
+form label { display: block; }
+table { width: 100%; font-size: 13px; border-collapse: collapse; }
+td, th { text-align: left; padding: 8px 2px; border-bottom: 1px solid #405044; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row button { flex: 1; }
+a { color: #8ee0a6; }
+.food-source { display: inline-flex; min-height: 44px; align-items: center; }
+img, video, canvas, iframe, embed, object, svg { max-width: 100%; }
+img, video, canvas, svg { height: auto; }
+
+@media (max-width: 600px) {
+  main {
+    padding-right: max(18px, env(safe-area-inset-right));
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  small, table, .days button { font-size: 16px; }
+  nav {
+    padding-left: max(18px, env(safe-area-inset-left));
+    padding-right: max(18px, env(safe-area-inset-right));
+  }
+  .menu-toggle {
+    display: block;
+    width: 100%;
+    font-weight: 700;
+    text-align: left;
+  }
+  .nav-items {
+    display: none;
+    justify-content: stretch;
+    max-height: 50vh;
+    overflow-y: auto;
+    margin-bottom: 8px;
+  }
+  nav[data-expanded=true] .nav-items { display: grid; gap: 4px; }
+  .nav-items button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    max-width: none;
+    padding: 6px 12px;
+    font-size: 16px;
+    text-align: left;
+  }
+  .nav-items b { width: 24px; margin: 0; text-align: center; }
+  input[type=file] { display: block; width: 100%; margin-top: 6px; }
+}
+
+@media (max-width: 371px) {
+  .days { grid-template-columns: repeat(4, minmax(44px, 1fr)); }
+  .big { font-size: 23px; }
+}
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+section[id^="meal-"] { scroll-margin-top: 12px; }
+h3 { font-size: 16px; margin: 0; }
+.today-actions, .nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.today-actions > div, .nutrition-item {
+  min-width: 0;
+  background: #17221b;
+  border-radius: 12px;
+  padding: 12px;
+}
+.nutrition-item { display: grid; gap: 5px; }
+.nutrition-item > span:first-of-type { font-size: 22px; font-weight: 700; }
+.meal-portions { margin-top: 12px; }
+.meal-portions summary {
+  cursor: pointer;
+  display: list-item;
+  min-height: 44px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  background: #283b30;
+}
+.meal-portions form { padding-top: 12px; }
+.meal-portions input { margin-bottom: 8px; }
+@media (max-width: 460px) {
+  .today-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+#log .measurement-date {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  text-align: start;
+}
+.measurement-date::-webkit-date-and-time-value {
+  margin: 0;
+  min-height: 1.25em;
+  text-align: start;
+}
+.measurement-grid > label, .measurement-grid > div > label { min-width: 0; }
+#log .lab-panel { margin: 8px 0 12px; }
+#log .lab-panel summary { overflow-wrap: break-word; }
+.lab-fields { margin-top: 12px; }
+@media (max-width: 600px) {
+  html:has(#nl-badge-frame, #nl-hud-frame) { --host-footer-space: 56px; }
+  nav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom) + var(--host-footer-space, 0px));
+  }
+  main {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom) + var(--host-footer-space, 0px));
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom) + var(--host-footer-space, 0px));
+  }
+  #log .measurement-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+  }
+  #log .save-measurement { width: 100%; }
+}
+@media (max-width: 350px) {
+  #log .measurement-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.edit-form { display: grid; gap: 10px; }
+.edit-form input[type=text], .edit-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin-top: 6px;
+}
+.edit-form input[type=number] { margin-bottom: 0; }
+.edit-form p { margin: 0; }
+.editable-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.editable-item label { min-width: 0; }
+.edit-form .editable-item button { align-self: end; }
+.list-actions { margin-block: 12px; }
+.workout-edit, .cardio-title { margin-top: 12px; }
+#meal-editor { margin-block: 12px; }
+#meal-editor .editable-item button { max-width: 125px; }
+@media (max-width: 355px) {
+  #meal-editor .editable-item { grid-template-columns: minmax(0, 1fr); }
+  #meal-editor .editable-item button { max-width: none; }
+}
+
+.food-nutrition { margin: 0 0 10px; }
+.food-nutrition-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  margin-top: 10px;
+}
+.trend-panel { padding: 14px 0; border-top: 1px solid #405044; }
+.trend-panel p { margin: 6px 0; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.trend-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.trend-chart { display: block; width: 100%; height: auto; margin-top: 8px; }
+.trend-chart text { fill: #d6e3da; font-size: 12px; }
+.trend-grid { stroke: #405044; }
+.trend-readings table { table-layout: fixed; }
+.trend-readings th, .trend-readings td { overflow-wrap: anywhere; }
+.trend-readings th:first-child { width: 25%; }
+</style></head><body><main id="app"></main><div id="status-message" class="visually-hidden" role="status"></div><nav id="nav" aria-label="Health20 navigation">
+<div id="nav-items" class="nav-items"></div>
+<button id="menu-toggle" class="menu-toggle" type="button" aria-controls="nav-items" aria-expanded="false">☰ Menu</button>
+</nav><script src="meals.js?v=7"></script>
+<script src="today.js?v=7"></script>
+<script src="customize.js?v=7"></script>
+<script src="meal-editor.js?v=7"></script>
+<script src="progress-charts.js?v=7"></script>
+<script>
+const meals=[['Chicken breast 7 oz; white rice ½ cup; black beans ½ cup; avocado ¼','Salmon 7 oz; boiled yuca ¾ cup; broccoli'],['Lean turkey 7 oz; sweet potato 1 medium; green beans','Chicken 7 oz; white rice ½ cup; red beans ½ cup; salad'],['Extra-lean beef 6 oz; white rice ½ cup; black beans ½ cup','Cod 8 oz; boiled yuca ¾ cup; asparagus; avocado ¼'],['Chicken 7 oz; chickpea pasta 1 cup; spinach and tomatoes','Lean turkey 7 oz; white rice ½ cup; beans ½ cup; broccoli'],['Chicken 7 oz; boiled green plantain; black beans ½ cup','Salmon 7 oz; white rice ½ cup; broccoli; avocado ¼'],['Shrimp 8 oz; white rice ½ cup; black beans ½ cup; cabbage','Chicken 7 oz; boiled yuca ¾ cup; mixed vegetables']];
+const workouts=[['Chest & triceps','Bench press · 3 × 10','Incline dumbbell press · 3 × 12','Cable chest fly · 3 × 12','Rope triceps pushdown · 3 × 12','Overhead triceps extension · 3 × 12'],['Back & biceps','Lat pulldown · 3 × 12','Seated cable row · 3 × 12','Dumbbell row · 3 × 10','Dumbbell curls · 3 × 12','Hammer curls · 3 × 12'],['Cardio & core','Plank · 3 × 30 sec','Dead bugs · 3 × 12','Bird dogs · 3 × 10'],['Legs','Leg press · 3 × 12','Goblet squat · 3 × 12','Leg curls · 3 × 12','Leg extensions · 3 × 12','Calf raises · 3 × 15'],['Shoulders & upper body','Dumbbell shoulder press · 3 × 10','Lateral raises · 3 × 12','Rope face pulls · 3 × 12','Machine chest press · 3 × 12','Cable rows · 3 × 12'],['Cardio & mobility','Hip mobility · 5 min','Upper body stretching · 5 min','Lower body stretching · 5 min']];
+const goals=[20,20,35,20,20,35], days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];const habits=['Meet protein goal','Stay within calorie target','Eat oatmeal and beans','Sodium under 2,000 mg','Saturated fat under 14 g','Walk 10,000 steps','Complete workout or recovery','Walk after meals','Drink water regularly','Avoid alcohol','Sleep 7–9 hours'];const groceries={'Meat & seafood':['Chicken breast 4 lbs','Lean turkey 1.5 lbs','Salmon 1.25 lbs','Extra-lean beef ½ lb','Cod ¾ lb','Shrimp ¾ lb'],'Eggs & dairy':['6 eggs plus liquid egg whites (or 3 dozen eggs)','Nonfat Greek yogurt 2–3 tubs','Core Power shakes × 6','Low-fat cottage cheese'],'Carbohydrates & fiber':['White rice','Yuca 2–3 lbs','Sweet potatoes','Green plantains','No-salt-added black beans','No-salt-added red beans','Old-fashioned oatmeal','Chickpea pasta'],'Produce':['Blueberries','Strawberries','Raspberries','Broccoli','Asparagus','Green beans','Spinach','Cabbage','Cauliflower','Tomatoes','Mixed salad greens','Avocados'],'Cooking & snacks':['Extra virgin olive oil','Avocado oil','Primal Kitchen mayonnaise','Unsalted almonds','Unsalted walnuts','Tabasco Original','Garlic powder','Black pepper','Paprika','Salt-free seasoning','Caffeine-free Coke Zero']};
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;let today, monday, week, todayIndex, day, tab = 0;
+function updateDate(now = new Date()) {
+  const nextDate = dateKey(now);
+  if (nextDate === today) return false;
+  today = nextDate;
+  todayIndex = (now.getDay() + 6) % 7;
+  monday = new Date(now);
+  monday.setDate(monday.getDate() - todayIndex);
+  week = dateKey(monday);
+  day = todayIndex;
+  return true;
+}
+updateDate();
+let state={checks:{},cardio:{},logs:[],nutrition:{},mealLog:{}};try{let saved=JSON.parse(localStorage.getItem('health20-v1'));if(saved)state={...state,...saved}}catch(e){}function save(){try{localStorage.setItem('health20-v1',JSON.stringify(state))}catch(e){alert('Storage unavailable. Export your data before closing.')}}const app=document.getElementById('app');const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function check(items,prefix){return items.map((x,i)=>`<label class="check"><input type="checkbox" data-key="${prefix+i}" ${state.checks[prefix+i]?'checked':''}>${esc(x)}</label>`).join('')}function picker(){return '<div class="days">'+days.map((d,i)=>`<button data-day="${i}" class="${day===i?'active':''}">${d}</button>`).join('')+'</div>'}function latest(){return [...state.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).find(x=>x.weight)?.weight||220}const targets=[['Calories','2,200–2,400','kcal'],['Protein','180–200','g'],['Sodium','1,500–2,000','mg'],['Saturated fat','Under 14','g'],['Fiber','30–40','g'],['Soluble fiber','10','g'],['Steps','10,000','steps']];function measurementField(key, label, inputMode = 'decimal') {
+  return `<label>${label}<input type="number" inputmode="${inputMode}" min="1" step="any" name="${key}"></label>`;
+}
+
+function measurementForm() {
+  const expanded = window.matchMedia('(min-width: 601px)').matches ? ' open' : '';
+  return `<form id="log">
+    <p class="muted">Fill in the measurements you want to save.</p>
+    <label>Date<input class="measurement-date" type="date" name="date" required value="${today}"></label>
+    <div class="measurement-grid">
+      ${measurementField('weight', 'Weight (lbs)')}
+      ${measurementField('pulse', 'Resting pulse (bpm)', 'numeric')}
+      ${measurementField('sys', 'Systolic BP (mmHg)', 'numeric')}
+      ${measurementField('dia', 'Diastolic BP (mmHg)', 'numeric')}
+    </div>
+    <details class="meal-portions lab-panel"${expanded}>
+      <summary>Cholesterol and lab results</summary>
+      <div class="measurement-grid lab-fields">
+        ${measurementField('ldl', 'LDL (mg/dL)')}
+        ${measurementField('hdl', 'HDL (mg/dL)')}
+        ${measurementField('chol', 'Total cholesterol (mg/dL)')}
+        ${measurementField('tg', 'Triglycerides (mg/dL)')}
+      </div>
+    </details>
+    <button class="primary save-measurement">Save measurement</button>
+  </form>`;
+}
+
+document.addEventListener('invalid', event => {
+  const panel = event.target.closest('#log .lab-panel, #meal-editor .food-nutrition');
+  if (panel) panel.open = true;
+}, true);
+
+function render(){let h='<header>HEALTH20</header>';if(tab===0){h+=`<h1>Today</h1><small>${today}</small>${todayView.nextSteps()}${todayView.nutritionCard()}<section><small>WEIGHT JOURNEY</small><span class="big">${latest()} lbs</span><p>Goal 200 lbs · ${(220-latest()).toFixed(1)} lbs lost</p><progress max="20" value="${Math.max(0,220-latest())}"></progress></section><section><h2>Weekly cardio</h2>${customize.cardioSummary()}</section><section><h2>Daily habits</h2>${check(habits,'h'+today)}</section>`}if(tab===1){h+='<h1>Meal plan</h1>'+picker();h+=todayView.mealCards(day);h+='<section><h2>Daily snacks</h2><p>Nonfat Greek yogurt 1–2 cups; oatmeal ½ cup dry; protein shake 26–42 g protein; berries 1 cup; unsalted nuts 1 oz; olive oil 1–2 tbsp for cooking.</p><p>Optional breakfast: whole-grain toast with avocado. Unsweetened almond milk works in protein shakes.</p></section><section><h2>Food guidelines</h2><p>Choose beans, oats, lean proteins, fish, vegetables and unsaturated oils. White rice, boiled yuca and plantains are allowed. Limit fried foods, butter, fatty meats, processed meats, full-fat cheese, alcohol and high-sodium seasonings.</p><small>Portions are cooked where applicable. Nutrition estimates use rounded generic food values and assumed portions. Brands and preparation vary.</small><br><a class="food-source" href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">USDA FoodData Central</a></section>'}if (tab === 2) h += customize.workoutPage();
+if (tab === 3) h += customize.shoppingPage();
+if(tab===4){h+=`<h1>Progress</h1><section><h2>Log health measurements</h2>${measurementForm()}</section>${progressCharts.render()}<section><h2>History</h2>${[...state.logs].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).map(l=>`<p><b>${esc(l.date)}</b><br>${[['weight','Weight'],['sys','Systolic'],['dia','Diastolic'],['pulse','Pulse'],['ldl','LDL'],['hdl','HDL'],['chol','Total cholesterol'],['tg','Triglycerides']].filter(([k])=>l[k]).map(([k,n])=>n+': '+esc(l[k])).join(' · ')} <button data-delete="${l.id}">Delete</button></p>`).join('')||'No measurements yet.'}</section><section><h2>Data & privacy</h2><p>Data stays in this browser on your device. Export backups regularly; clearing website data can erase records. No Apple Health sync or medical diagnosis.</p><button id="export">Export backup</button><p><label>Restore backup<input type="file" id="restore" accept="application/json"></label></p></section>`}app.innerHTML=h;app.querySelector("h1").tabIndex = -1;renderNavigation();
+}
+
+const nav = document.getElementById('nav');
+const menuToggle = document.getElementById('menu-toggle');
+const navItems = document.getElementById('nav-items');
+const destinations = [
+  ['⌂', 'Home'],
+  ['▤', 'Meals'],
+  ['◈', 'Workout'],
+  ['☑', 'Shopping'],
+  ['↗', 'Progress'],
+];
+
+function renderNavigation() {
+  navItems.innerHTML = destinations.map(([icon, label], index) => {
+    const active = tab === index ? 'class="active" aria-current="page"' : '';
+    return `<button type="button" data-tab="${index}" ${active}><b aria-hidden="true">${icon}</b>${label}</button>`;
+  }).join('');
+  menuToggle.textContent = `☰ Menu · ${destinations[tab][1]}`;
+}
+
+const statusMessage = document.getElementById('status-message');
+
+function announce(message) {
+  statusMessage.textContent = message;
+}
+
+function openScreen(screen, options = {}) {
+  if (screen !== tab) { customize.cancelEdit(); mealEditor.cancel(); }
+  if (options.today) day = todayIndex;
+  tab = screen;
+  setMenuOpen(false);
+  render();
+  if (options.meal) {
+    const mealCard = document.getElementById('meal-' + options.meal);
+    mealCard?.scrollIntoView();
+    const heading = mealCard?.querySelector('h2');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({preventScroll:true});
+    }
+    return;
+  }
+  window.scrollTo(0, 0);
+  if (options.today) app.querySelector('h1')?.focus();
+  else if (menuToggle.getClientRects().length) menuToggle.focus();
+  else navItems.querySelector('[aria-current="page"]').focus();
+}
+
+function setMenuOpen(open) {
+  nav.dataset.expanded = String(open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+}
+
+menuToggle.addEventListener('click', () => {
+  const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+  setMenuOpen(open);
+  if (open) navItems.querySelector('[aria-current="page"]').focus();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+    setMenuOpen(false);
+    menuToggle.focus();
+  }
+});
+
+document.addEventListener('click', event => {
+  if (!nav.contains(event.target)) setMenuOpen(false);
+});
+
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if (b.dataset.tab !== undefined) {
+  openScreen(Number(b.dataset.tab));
+} else if (b.dataset.openToday !== undefined) {
+  openScreen(Number(b.dataset.openToday), {today:true, meal:b.dataset.jumpMeal});
+} else if (b.dataset.addMeal) {
+  const key = b.dataset.addMeal;
+  const portions = mealEditor.recipe(day, key).map(item => item.quantity);
+  if (todayView.saveMeal(day, key, portions)) {
+    render();
+    document.querySelector(`[data-remove-meal="${key}"]`).focus({preventScroll:true});
+    announce('Meal logged.');
+  }
+} else if (b.dataset.removeMeal) {
+  const key = b.dataset.removeMeal;
+  todayView.removeMeal(day, key);
+  render();
+  (document.querySelector(`[data-add-meal="${key}"]`) ?? document.querySelector(`[data-meal-editor-open="${key}"]`))?.focus({preventScroll:true});
+  announce('Meal removed.');
+} else if(b.dataset.day!==undefined){customize.cancelEdit();mealEditor.cancel();day=+b.dataset.day;render()}else if(b.dataset.min!==undefined){state.cardio[week+day]=Math.max(0,(state.cardio[week+day]||0)+ +b.dataset.min);save();render()}else if(b.dataset.reset&&confirm('Reset shopping checklist?')){Object.keys(state.checks).filter(k=>k.startsWith('g'+week)).forEach(k=>delete state.checks[k]);save();render()}else if(b.dataset.delete&&confirm('Delete measurement?')){state.logs=state.logs.filter(l=>l.id!==+b.dataset.delete);save();render()}else if(b.id==='export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Health20-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}});document.addEventListener('change',async e=>{if(e.target.dataset.key){state.checks[e.target.dataset.key]=e.target.checked;save()}if(e.target.id==='restore'){try{let x=JSON.parse(await e.target.files[0].text());if(!x.checks||!x.cardio||!Array.isArray(x.logs)||!x.nutrition||!x.logs.every(l=>typeof l.date==='string'&&Number.isFinite(l.id)))throw Error();if(confirm('Replace current data with backup?')){state={...x,mealLog:x.mealLog && typeof x.mealLog==='object' ? x.mealLog : {}};save();render()}}catch{alert('Invalid backup file')}}});document.addEventListener('submit',e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if (e.target.dataset.mealForm) {
+  const key = e.target.dataset.mealForm;
+  const recipe = todayView.mealEntry(day, key)?.recipe ?? mealEditor.recipe(day, key);
+  const portions = recipe.map((item, i) => Number(data['portion' + i]));
+  if (!todayView.saveMeal(day, key, portions)) {
+    alert('Enter a portion greater than zero for at least one ingredient.');
+    return;
+  }
+  render();
+  document.querySelector(`[data-remove-meal="${key}"]`).focus({preventScroll:true});
+  announce('Meal saved.');
+} else if(e.target.id==='nutrition'){
+  state.nutrition[today]=data;
+  save();
+  render();
+  const details = document.getElementById('nutrition').closest('details');
+  details.open = true;
+  details.querySelector('button').focus({preventScroll:true});
+  announce('Daily totals saved.');
+}else if(e.target.id==='log'){let l={date:data.date,id:Date.now()};for(let k of ['weight','sys','dia','pulse','ldl','hdl','chol','tg'])if(data[k])l[k]=Number(data[k]);if(Object.keys(l).length===2){alert('Enter at least one measurement');return}state.logs.push(l);save();render();announce('Measurement saved.');document.querySelector('#log .save-measurement').focus({preventScroll:true})}});
+document.addEventListener('click', event => {
+  const button = event.target.closest('button[data-grocery-edit], button[data-grocery-remove], button[data-grocery-undo], button[data-workout-edit], button[data-workout-add], button[data-workout-remove], button[data-workout-cancel]');
+  if (button) customize.handleClick(button);
+  const mealButton = event.target.closest('button[data-meal-editor-open], button[data-meal-editor-cancel], button[data-meal-ingredient-add], button[data-meal-custom-add], button[data-meal-ingredient-remove], button[data-meal-plan-reset]');
+  if (mealButton) mealEditor.handleClick(mealButton);
+});
+
+document.addEventListener('submit', event => {
+  if (['grocery-add', 'workout-editor'].includes(event.target.id)) customize.handleSubmit(event.target);
+  if (event.target.id === 'meal-editor') mealEditor.handleSubmit();
+});
+
+function refreshDate() {
+  if (updateDate()) { customize.cancelEdit(); mealEditor.cancel(); render(); }
+}
+window.addEventListener('pageshow', refreshDate);
+window.addEventListener('focus', refreshDate);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshDate();
+});
+render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>

@@ -1,0 +1,33 @@
+const CACHE = 'health20-v7';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './meals.js?v=7', './today.js?v=7', './customize.js?v=7', './meal-editor.js?v=7', './progress-charts.js?v=7'];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(ASSETS.map(path => new Request(path, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    Promise.all(['health20-v1', 'health20-v2', 'health20-v3', 'health20-v4', 'health20-v5', 'health20-v6'].map(name => caches.delete(name))).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(async () => {
+      const cache = await caches.open(CACHE);
+      return (await cache.match(request)) || (await cache.match('./index.html'));
+    }));
+    return;
+  }
+
+  event.respondWith(caches.open(CACHE).then(async cache => {
+    return (await cache.match(request)) || fetch(request);
+  }));
+});
