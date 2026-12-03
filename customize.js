@@ -112,7 +112,7 @@ const customize = (() => {
   }
 
   function workoutEditor() {
-    return `<section><h2>Edit ${days[day]} workout</h2>
+    return `<section><h2>Edit ${esc(workoutPlan(day).title)}</h2>
       <form id="workout-editor" class="edit-form">
         <label>Workout name<input type="text" name="title" required maxlength="80" value="${esc(workoutDraft.title)}"></label>
         <label>Cardio goal (minutes)<input type="number" name="goal" min="0" max="300" step="1" inputmode="numeric" required value="${esc(workoutDraft.goal)}"></label>
@@ -144,7 +144,11 @@ const customize = (() => {
         <div class="row"><button data-min="-5">−5</button><button data-min="5">+5</button><button data-min="10">+10</button></div>`}
       <button type="button" class="workout-edit" data-workout-edit>Edit workout</button>
     </section>`;
-    return `<h1>Workout</h1>${picker()}${workoutDraft ? workoutEditor() : showWorkout}
+    const routines = days.map((_, index) => {
+      const selected = index === day;
+      return `<button type="button" data-day="${index}" aria-pressed="${selected}" class="${selected ? 'active' : ''}">${esc(workoutPlan(index).title)}</button>`;
+    }).join('');
+    return `<h1>Workout</h1><div class="routine-picker" role="group" aria-label="Choose a routine">${routines}</div>${workoutDraft ? workoutEditor() : showWorkout}
       <section><h2>Weekly cardio</h2>${cardioSummary()}
         ${days.map((label, i) => {
           const {goal} = workoutPlan(i);

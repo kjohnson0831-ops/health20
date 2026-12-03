@@ -85,7 +85,7 @@ const trainingHistory = (() => {
     const sets = setRows(current);
     if (sets.length >= 100) return false;
     state.workoutSets ??= {};
-    state.workoutSets[date] = {...buckets(date), [exerciseId(index, item.id)]:{routine:index, label:item.text, sets:[...sets,next]}};
+    state.workoutSets[date] = {...buckets(date), [exerciseId(index, item.id)]:{routine:index, routineTitle:customize.workoutPlan(index).title, label:item.text, sets:[...sets,next]}};
     save();
     return true;
   }
@@ -195,7 +195,7 @@ const trainingHistory = (() => {
           ${hasData ? `<ul>
             ${meals.map(({label,text}) => `<li><strong>${label}:</strong> ${esc(text)}</li>`).join('')}
             ${completed ? `<li>${completed} exercise${completed === 1 ? '' : 's'} checked off${names.length ? `: ${names.map(esc).join('; ')}` : ''}</li>` : ''}
-            ${sets.map(entry => `<li><strong>${Number.isInteger(entry.routine) && days[entry.routine] ? days[entry.routine] + " routine · " : ""}${esc(entry.label)}:</strong> ${setRows(entry).map(setText).join(' · ')}</li>`).join('')}
+            ${sets.map(entry => `<li><strong>${Number.isInteger(entry.routine) && days[entry.routine] ? esc(entry.routineTitle || customize.workoutPlan(entry.routine).title) + " · " : ""}${esc(entry.label)}:</strong> ${setRows(entry).map(setText).join(' · ')}</li>`).join('')}
             ${cardio ? `<li>${cardio} min cardio</li>` : ''}</ul>` : '<p>No meals, workouts, or cardio logged.</p>'}</details>`;
       }).join('')}
     </section>`;

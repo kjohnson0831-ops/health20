@@ -147,7 +147,7 @@ test('Tuesday routine performed Wednesday keeps separate exercises and date afte
     trainingHistory.recordSet(1,tue,'8','95');
     assert.equal(trainingHistory.dayHistory(week,1).sets.length,0);
     assert.equal(trainingHistory.dayHistory(week,2).sets.length,2);
-    assert.ok(trainingHistory.weeklyHistory().includes('Tue routine · Lat pulldown'));
+    assert.ok(trainingHistory.weeklyHistory().includes('Back &amp; biceps · Lat pulldown'));
   `);
   app(storage.output).run(`
     updateDate(new Date(2026,11,9,12));
