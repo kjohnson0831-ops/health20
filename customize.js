@@ -148,7 +148,7 @@ const customize = (() => {
       const selected = index === day;
       return `<button type="button" data-day="${index}" aria-pressed="${selected}" class="${selected ? 'active' : ''}">${esc(workoutPlan(index).title)}</button>`;
     }).join('');
-    return `<h1>Workout</h1><div class="routine-picker" role="group" aria-label="Choose a routine">${routines}</div>${workoutDraft ? workoutEditor() : showWorkout}
+    return `<h1>Workout</h1><div class="routine-picker" role="group" aria-label="Choose a routine">${routines}</div>${restTimer.card()}${workoutDraft ? workoutEditor() : showWorkout}
       <section><h2>Weekly cardio</h2>${cardioSummary()}
         ${days.map((label, i) => {
           const {goal} = workoutPlan(i);
