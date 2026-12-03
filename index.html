@@ -309,13 +309,8 @@ h3 { font-size: 16px; margin: 0; }
 .food-entry fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid #415648; border-radius: 10px; }
 .food-entry fieldset label, .food-entry fieldset details { margin-top: 10px; }
 .food-entry [role=status]:empty { margin: 0; }
-.import-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
-  gap: 8px;
+.import-chat-link {
   margin-bottom: 16px;
-}
-.import-actions a {
   display: grid;
   place-items: center;
   min-height: 44px;
@@ -324,12 +319,11 @@ h3 { font-size: 16px; margin: 0; }
   border-radius: 10px;
   text-align: center;
 }
-#manual-prompt:not([hidden]) { margin-bottom: 14px; }
 </style></head><body><main id="app"></main><div id="status-message" class="visually-hidden" role="status"></div><nav id="nav" aria-label="Health20 navigation">
 <div id="nav-items" class="nav-items"></div>
 <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="nav-items" aria-expanded="false">☰ Menu</button>
 </nav><script src="meals.js?v=9"></script>
-<script src="food-scan.js?v=11"></script>
+<script src="food-scan.js?v=12"></script>
 <script src="today.js?v=9"></script>
 <script src="customize.js?v=9"></script>
 <script src="meal-editor.js?v=9"></script>

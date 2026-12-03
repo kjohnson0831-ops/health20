@@ -2,14 +2,11 @@ const foodScan = (() => {
   const endpoint = 'https://health20-scanner-kj.onrender.com/scan';
   const labels = ['Calories (kcal)','Protein (g)','Sodium (mg)','Saturated fat (g)','Fiber (g)'];
   const nutrientKeys = ['caloriesKcal', 'proteinG', 'sodiumMg', 'saturatedFatG', 'fiberG'];
-  const prompt = 'Analyze my meal photo for Health20. For each visible food, estimate the nutrients for the pictured portion. For a Nutrition Facts label, transcribe values for one labeled serving. Include the portion in each name. Use null for unknown nutrients, never 0 unless zero is appropriate. Return only JSON with an items array of up to 20 foods, each with name, caloriesKcal, proteinG, sodiumMg, saturatedFatG, and fiberG. Nutrient values must be numbers or null. If no food or label is identifiable, return {"items": []}.';
 
   function importCard() {
     return `<section class="food-entry"><details><summary>Import from ChatGPT</summary>
-      <p>Send the prompt with your photo in ChatGPT, then paste the reply below.</p>
-      <div class="import-actions"><button type="button" id="copy-meal-prompt">Copy prompt</button>
-      <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></div>
-      <label id="manual-prompt" hidden>Copy this prompt<textarea readonly rows="6">${esc(prompt)}</textarea></label>
+      <p>Send your photo in your Health20 chat, then paste the reply below.</p>
+      <a class="import-chat-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
       <form id="import-meal"><label>ChatGPT reply<textarea name="reply" required maxlength="50000" rows="4" placeholder="Paste your ChatGPT reply here"></textarea></label>
         <button class="primary">Review meal</button></form>
       <p role="status" id="import-status"></p><div id="import-review"></div>
@@ -33,21 +30,10 @@ const foodScan = (() => {
       panel.innerHTML = review(foods, 'import-log');
       status.textContent = 'Check the portions, choose a meal, then tap Log meal.';
     } catch {
-      status.textContent = 'Could not read a meal. Send the copied prompt with your photo, then paste the full JSON reply.';
+      status.textContent = 'Could not read a meal. Paste the full JSON reply from your Health20 chat.';
     }
   }
 
-  document.addEventListener('click', async event => {
-    if (!event.target.closest('#copy-meal-prompt')) return;
-    try {
-      await navigator.clipboard.writeText(prompt);
-      document.getElementById('import-status').textContent = 'Prompt copied.';
-    } catch {
-      const label = document.getElementById('manual-prompt');
-      label.hidden = false;
-      label.querySelector('textarea').select();
-    }
-  });
   function card() {
     return importCard() + `<section class="food-entry"><details><summary>Scan food</summary>
       <p>Take a photo or choose one from Photos. Scanning sends the selected image to OpenAI through Render.</p>
