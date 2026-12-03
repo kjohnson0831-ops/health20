@@ -163,8 +163,9 @@ const todayView = (() => {
     const index = todayIndex;
     const plannedMeals = mealNutrition.slots.filter(({key}) => mealEditor.recipe(index, key).length);
     const nextMeal = plannedMeals.find(({key}) => !mealEntry(index, key));
-    const plan = customize.workoutPlan(index);
-    const workoutTitle = index === 6 && plan.title === 'Recovery' && !plan.exercises.length ? 'Rest or gentle walking' : plan.title;
+    const routine = trainingHistory.activeRoutine() ?? index;
+    const plan = customize.workoutPlan(routine);
+    const workoutTitle = routine === 6 && plan.title === 'Recovery' && !plan.exercises.length ? 'Rest or gentle walking' : plan.title;
     const meal = !plannedMeals.length ? '<p>No meals planned today.</p>'
       : nextMeal ? `<p><strong>${nextMeal.label}</strong><br>${esc(mealText(index, nextMeal.key))}</p>`
       : '<p>All planned meals logged.</p>';

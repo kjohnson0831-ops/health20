@@ -324,11 +324,11 @@ h3 { font-size: 16px; margin: 0; }
 <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="nav-items" aria-expanded="false">☰ Menu</button>
 </nav><script src="meals.js?v=9"></script>
 <script src="food-scan.js?v=13"></script>
-<script src="today.js?v=9"></script>
-<script src="customize.js?v=9"></script>
+<script src="today.js?v=14"></script>
+<script src="customize.js?v=14"></script>
 <script src="meal-editor.js?v=9"></script>
 <script src="progress-charts.js?v=9"></script>
-<script src="training-history.js?v=9"></script>
+<script src="training-history.js?v=14"></script>
 <script>
 const meals=[['Chicken breast 7 oz; white rice ½ cup; black beans ½ cup; avocado ¼','Salmon 7 oz; boiled yuca ¾ cup; broccoli'],['Lean turkey 7 oz; sweet potato 1 medium; green beans','Chicken 7 oz; white rice ½ cup; red beans ½ cup; salad'],['Extra-lean beef 6 oz; white rice ½ cup; black beans ½ cup','Cod 8 oz; boiled yuca ¾ cup; asparagus; avocado ¼'],['Chicken 7 oz; chickpea pasta 1 cup; spinach and tomatoes','Lean turkey 7 oz; white rice ½ cup; beans ½ cup; broccoli'],['Chicken 7 oz; boiled green plantain; black beans ½ cup','Salmon 7 oz; white rice ½ cup; broccoli; avocado ¼'],['Shrimp 8 oz; white rice ½ cup; black beans ½ cup; cabbage','Chicken 7 oz; boiled yuca ¾ cup; mixed vegetables']];
 const workouts=[['Chest & triceps','Bench press · 3 × 10','Incline dumbbell press · 3 × 12','Cable chest fly · 3 × 12','Rope triceps pushdown · 3 × 12','Overhead triceps extension · 3 × 12'],['Back & biceps','Lat pulldown · 3 × 12','Seated cable row · 3 × 12','Dumbbell row · 3 × 10','Dumbbell curls · 3 × 12','Hammer curls · 3 × 12'],['Cardio & core','Plank · 3 × 30 sec','Dead bugs · 3 × 12','Bird dogs · 3 × 10'],['Legs','Leg press · 3 × 12','Goblet squat · 3 × 12','Leg curls · 3 × 12','Leg extensions · 3 × 12','Calf raises · 3 × 15'],['Shoulders & upper body','Dumbbell shoulder press · 3 × 10','Lateral raises · 3 × 12','Rope face pulls · 3 × 12','Machine chest press · 3 × 12','Cable rows · 3 × 12'],['Cardio & mobility','Hip mobility · 5 min','Upper body stretching · 5 min','Lower body stretching · 5 min']];
@@ -411,7 +411,7 @@ function announce(message) {
 
 function openScreen(screen, options = {}) {
   if (screen !== tab) { customize.cancelEdit(); mealEditor.cancel(); }
-  if (options.today) day = todayIndex;
+  if (options.today) day = screen === 2 ? (trainingHistory.activeRoutine() ?? todayIndex) : todayIndex;
   tab = screen;
   setMenuOpen(false);
   render();
@@ -455,6 +455,10 @@ document.addEventListener('click', event => {
 
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if (b.dataset.tab !== undefined) {
   openScreen(Number(b.dataset.tab));
+} else if (b.hasAttribute('data-start-session')) {
+  trainingHistory.start(day); render();
+} else if (b.hasAttribute('data-end-session')) {
+  delete state.activeWorkout; save(); render();
 } else if (b.dataset.openToday !== undefined) {
   openScreen(Number(b.dataset.openToday), {today:true, meal:b.dataset.jumpMeal});
 } else if (b.dataset.addMeal) {
@@ -471,7 +475,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
   render();
   (document.querySelector(`[data-add-meal="${key}"]`) ?? document.querySelector(`[data-meal-editor-open="${key}"]`))?.focus({preventScroll:true});
   announce('Meal removed.');
-} else if(b.dataset.day!==undefined){customize.cancelEdit();mealEditor.cancel();day=+b.dataset.day;render()}else if(b.dataset.min!==undefined){state.cardio[week+day]=Math.max(0,(state.cardio[week+day]||0)+ +b.dataset.min);save();render()}else if(b.dataset.reset&&confirm('Reset shopping checklist?')){Object.keys(state.checks).filter(k=>k.startsWith('g'+week)).forEach(k=>delete state.checks[k]);save();render()}else if(b.dataset.delete&&confirm('Delete measurement?')){state.logs=state.logs.filter(l=>l.id!==+b.dataset.delete);save();render()}else if(b.id==='export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Health20-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}});document.addEventListener('change',async e=>{if(e.target.dataset.key){state.checks[e.target.dataset.key]=e.target.checked;trainingHistory.rememberCheck(e.target);save()}if(e.target.id==='restore'){try{let x=JSON.parse(await e.target.files[0].text());if(!x.checks||!x.cardio||!Array.isArray(x.logs)||!x.nutrition||!x.logs.every(l=>typeof l.date==='string'&&Number.isFinite(l.id)))throw Error();if(confirm('Replace current data with backup?')){state={...x,mealLog:x.mealLog && typeof x.mealLog==='object' ? x.mealLog : {}};save();render()}}catch{alert('Invalid backup file')}}});document.addEventListener('submit',e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if (e.target.dataset.mealForm) {
+} else if(b.dataset.day!==undefined){customize.cancelEdit();mealEditor.cancel();day=+b.dataset.day;render()}else if(b.dataset.min!==undefined){state.cardio[week+trainingHistory.logDay(day)]=Math.max(0,(state.cardio[week+trainingHistory.logDay(day)]||0)+ +b.dataset.min);save();render()}else if(b.dataset.reset&&confirm('Reset shopping checklist?')){Object.keys(state.checks).filter(k=>k.startsWith('g'+week)).forEach(k=>delete state.checks[k]);save();render()}else if(b.dataset.delete&&confirm('Delete measurement?')){state.logs=state.logs.filter(l=>l.id!==+b.dataset.delete);save();render()}else if(b.id==='export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='Health20-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}});document.addEventListener('change',async e=>{if(e.target.dataset.key){state.checks[e.target.dataset.key]=e.target.checked;trainingHistory.rememberCheck(e.target);save()}if(e.target.id==='restore'){try{let x=JSON.parse(await e.target.files[0].text());if(!x.checks||!x.cardio||!Array.isArray(x.logs)||!x.nutrition||!x.logs.every(l=>typeof l.date==='string'&&Number.isFinite(l.id)))throw Error();if(confirm('Replace current data with backup?')){state={...x,mealLog:x.mealLog && typeof x.mealLog==='object' ? x.mealLog : {}};save();render()}}catch{alert('Invalid backup file')}}});document.addEventListener('submit',e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if (e.target.dataset.mealForm) {
   const key = e.target.dataset.mealForm;
   const recipe = todayView.mealEntry(day, key)?.recipe ?? mealEditor.recipe(day, key);
   const portions = recipe.map((item, i) => Number(data['portion' + i]));

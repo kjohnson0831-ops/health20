@@ -134,3 +134,27 @@ test('ChatGPT import validates nutrient units and preserves unknown values befor
     assert.ok(document.getElementById('import-status').textContent.includes('Could not read'));
   `);
 });
+
+test('Tuesday routine performed Wednesday keeps separate exercises and date after reload', () => {
+  const {run,storage} = app();
+  run(`
+    updateDate(new Date(2026,11,9,12));
+    const wed = customize.workoutPlan(2).exercises[0];
+    const tue = customize.workoutPlan(1).exercises[0];
+    trainingHistory.recordSet(2,wed,'6','');
+    trainingHistory.start(1);
+    assert.equal(trainingHistory.logDay(1),2);
+    trainingHistory.recordSet(1,tue,'8','95');
+    assert.equal(trainingHistory.dayHistory(week,1).sets.length,0);
+    assert.equal(trainingHistory.dayHistory(week,2).sets.length,2);
+    assert.ok(trainingHistory.weeklyHistory().includes('Tue routine · Lat pulldown'));
+  `);
+  app(storage.output).run(`
+    updateDate(new Date(2026,11,9,12));
+    assert.equal(trainingHistory.activeRoutine(),1);
+    assert.equal(trainingHistory.removeSet(1,'0',0),true);
+    assert.equal(trainingHistory.dayHistory(week,2).sets[0].routine,2);
+    updateDate(new Date(2026,11,10,12));
+    assert.equal(trainingHistory.activeRoutine(),null);
+  `);
+});

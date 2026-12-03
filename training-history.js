@@ -14,6 +14,34 @@ const trainingHistory = (() => {
     return 'w' + mondayKey + index + '-' + id;
   }
 
+  function activeRoutine() {
+    const session = state.activeWorkout;
+    return session?.date === today && Number.isInteger(session.index) && session.index >= 0 && session.index < 7
+      ? session.index : null;
+  }
+
+  function logDay(index) {
+    return activeRoutine() === index ? todayIndex : index;
+  }
+
+  function exerciseId(index, id) {
+    return logDay(index) === index ? id : 'routine:' + index + ':' + id;
+  }
+
+  function start(index) {
+    state.activeWorkout = {date:today, index};
+    save();
+  }
+
+  function sessionControls(index) {
+    const weekday = new Intl.DateTimeFormat('en-US', {weekday:'long', timeZone:'UTC'}).format(new Date(today + 'T00:00:00Z'));
+    const dateLabel = weekday + ', ' + formatDate(today);
+    if (activeRoutine() === index) return `<p>Logging this workout for <strong>${dateLabel}</strong>.</p>
+      <button type="button" data-end-session>Finish workout</button>`;
+    return `<button class="primary" type="button" data-start-session>Start this workout</button>
+      <p class="muted">Start to log this routine for today, ${dateLabel}.</p>`;
+  }
+
   function exerciseName(text) {
     return text.split(/\s[·|–—]\s/)[0].trim().toLowerCase().replace(/\s+/g, ' ');
   }
@@ -47,23 +75,24 @@ const trainingHistory = (() => {
   }
 
   function recordSet(index, item, repsValue, weightValue) {
-    const date = todayView.weekDate(index);
+    const date = todayView.weekDate(logDay(index));
     if (date > today) return false;
     const reps = Number(repsValue);
     const weight = String(weightValue ?? '').trim() === '' ? null : Number(weightValue);
     const next = {reps, weight};
     if (!validSet(next)) return false;
-    const current = buckets(date)[item.id];
+    const current = buckets(date)[exerciseId(index, item.id)];
     const sets = setRows(current);
     if (sets.length >= 100) return false;
     state.workoutSets ??= {};
-    state.workoutSets[date] = {...buckets(date), [item.id]:{label:item.text, sets:[...sets,next]}};
+    state.workoutSets[date] = {...buckets(date), [exerciseId(index, item.id)]:{routine:index, label:item.text, sets:[...sets,next]}};
     save();
     return true;
   }
 
   function removeSet(index, id, position) {
-    const date = todayView.weekDate(index);
+    const date = todayView.weekDate(logDay(index));
+    id = exerciseId(index, id);
     const entry = buckets(date)[id];
     const sets = setRows(entry);
     if (!Number.isInteger(position) || !sets[position]) return false;
@@ -85,9 +114,9 @@ const trainingHistory = (() => {
   }
 
   function workoutCard(item, index) {
-    const key = workoutKey(index, item.id);
-    const date = todayView.weekDate(index);
-    const sets = setRows(buckets(date)[item.id]);
+    const key = workoutKey(logDay(index), exerciseId(index, item.id));
+    const date = todayView.weekDate(logDay(index));
+    const sets = setRows(buckets(date)[exerciseId(index, item.id)]);
     const previous = previousSets(date, item.text);
     return `<div class="exercise-card">
       <label class="check"><input type="checkbox" data-key="${key}" data-exercise-check="${item.id}" ${state.checks[key] ? 'checked' : ''}>${esc(item.text)}</label>
@@ -166,7 +195,7 @@ const trainingHistory = (() => {
           ${hasData ? `<ul>
             ${meals.map(({label,text}) => `<li><strong>${label}:</strong> ${esc(text)}</li>`).join('')}
             ${completed ? `<li>${completed} exercise${completed === 1 ? '' : 's'} checked off${names.length ? `: ${names.map(esc).join('; ')}` : ''}</li>` : ''}
-            ${sets.map(entry => `<li><strong>${esc(entry.label)}:</strong> ${setRows(entry).map(setText).join(' · ')}</li>`).join('')}
+            ${sets.map(entry => `<li><strong>${Number.isInteger(entry.routine) && days[entry.routine] ? days[entry.routine] + " routine · " : ""}${esc(entry.label)}:</strong> ${setRows(entry).map(setText).join(' · ')}</li>`).join('')}
             ${cardio ? `<li>${cardio} min cardio</li>` : ''}</ul>` : '<p>No meals, workouts, or cardio logged.</p>'}</details>`;
       }).join('')}
     </section>`;
@@ -181,6 +210,6 @@ const trainingHistory = (() => {
     document.querySelector(`[data-week-history="${weeksBack ? direction : 'older'}"]`)?.focus({preventScroll:true});
   }
 
-  return {workoutCard, rememberCheck, submitSet, clickRemove, weeklyHistory, selectWeek,
+  return {activeRoutine, logDay, start, sessionControls, workoutCard, rememberCheck, submitSet, clickRemove, weeklyHistory, selectWeek,
     recordSet, removeSet, dayHistory, previousSets};
 })();

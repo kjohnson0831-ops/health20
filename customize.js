@@ -136,10 +136,11 @@ const customize = (() => {
     const rest = day === 6 && !plan.exercises.length && !plan.goal;
     const showWorkout = `<section>
       <h2>${esc(plan.title)}</h2>
+      ${rest ? '' : trainingHistory.sessionControls(day)}
       ${plan.exercises.map(item => trainingHistory.workoutCard(item, day)).join('')}
       ${rest ? '<p>Rest or gentle walking.</p>' : `
         <h3 class="cardio-title">Cardio${plan.goal ? ` · ${plan.goal} min goal` : ''}</h3>
-        <p class="big">${state.cardio[week + day] || 0} min</p>
+        <p class="big">${state.cardio[week + trainingHistory.logDay(day)] || 0} min</p>
         <div class="row"><button data-min="-5">−5</button><button data-min="5">+5</button><button data-min="10">+10</button></div>`}
       <button type="button" class="workout-edit" data-workout-edit>Edit workout</button>
     </section>`;
