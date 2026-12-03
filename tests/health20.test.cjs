@@ -108,3 +108,29 @@ test('reviewed photo portions update meal history and daily nutrition', () => {
     assert.ok(trainingHistory.dayHistory(today,todayIndex).meals.length);
   `);
 });
+
+test('ChatGPT import validates nutrient units and preserves unknown values before logging', () => {
+  const {run} = app();
+  run(`
+    let importSubmit;
+    document.addEventListener = (name, listener) => { if (name === 'submit') importSubmit = listener; };
+    const panel = document.getElementById('import-review');
+    panel.replaceChildren = () => { panel.innerHTML = ''; };
+  `);
+  run(read('food-scan.js').replace('const foodScan =','const testedImport ='));
+  run(`
+    const food = {name:'Egg & toast', caloriesKcal:250, proteinG:14, sodiumMg:155, saturatedFatG:2, fiberG:null};
+    const reply = {value:'Meal estimate: ' + JSON.stringify({items:[food]})};
+    const submitImport = () => importSubmit({target:{id:'import-meal',elements:{reply}},preventDefault(){}});
+    submitImport();
+    assert.ok(panel.innerHTML.includes('id="import-log"'));
+    assert.ok(panel.innerHTML.includes('Egg &amp; toast'));
+    assert.ok(panel.innerHTML.includes('value="155"'));
+    assert.equal(mealNutrition.slots.some(s => todayView.mealEntry(todayIndex,s.key)),false);
+    food.sodiumMg = '155 mg';
+    reply.value = JSON.stringify({items:[food]});
+    submitImport();
+    assert.equal(panel.innerHTML,'');
+    assert.ok(document.getElementById('import-status').textContent.includes('Could not read'));
+  `);
+});
