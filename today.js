@@ -25,8 +25,8 @@ const todayView = (() => {
       ? entry.amounts : null;
   }
 
-  function mealEntry(index, key) {
-    const entry = state.mealLog?.[weekDate(index)]?.[key];
+  function mealEntry(index, key, date = weekDate(index)) {
+    const entry = state.mealLog?.[date]?.[key];
     const recipe = mealNutrition.validRecipe(entry?.recipe) ? entry.recipe : mealNutrition.ingredients(index, key);
     const amounts = getAmounts(recipe, entry);
     return amounts?.some(value => value > 0) ? {

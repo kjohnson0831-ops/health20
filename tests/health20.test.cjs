@@ -1,0 +1,90 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const html = read('index.html');
+
+function app(backup = {}) {
+  const elements = {};
+  const storage = {output: null};
+  const context = vm.createContext({
+    assert,
+    document: {
+      getElementById(id) {
+        return elements[id] ??= {addEventListener() {}, querySelector() { return {}; }};
+      },
+      addEventListener() {},
+    },
+    window: {addEventListener() {}, matchMedia() { return {matches: false}; }},
+    navigator: {},
+    localStorage: {
+      getItem() { return JSON.stringify(backup); },
+      setItem(key, value) { assert.equal(key, 'health20-v1'); storage.output = JSON.parse(value); },
+    },
+  });
+  for (const match of html.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)) {
+    vm.runInContext(read(match[1]), context, {filename: match[1]});
+  }
+  vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context, {filename:'index.html'});
+  return {run: code => vm.runInContext(code, context), storage};
+}
+
+test('weekly history reads older meals, checks and cardio after the Monday rollover', () => {
+  const {run} = app({
+    checks: {'w2026-11-300-0': true, 'm2026-11-300l0': true},
+    cardio: {'2026-11-300': 20},
+    mealLog: {'2026-11-30': {b:{day:0, amounts:[1,5]}}},
+  });
+  run(`
+    updateDate(new Date(2026, 11, 7, 12));
+    const prior = trainingHistory.dayHistory('2026-11-30', 0);
+    assert.equal(prior.meals.length, 2);
+    assert.equal(prior.meals[0].label, 'Breakfast');
+    assert.equal(prior.meals[1].text, 'Marked complete');
+    assert.equal(prior.completed, 1);
+    assert.equal(prior.cardio, 20);
+    const current = trainingHistory.dayHistory(week, 0);
+    assert.equal(current.completed, 0);
+    assert.equal(current.cardio, 0);
+    assert.equal(current.meals.length, 0);
+  `);
+});
+
+test('set logging saves optional weights, persists through reopening and finds the previous session', () => {
+  const {run,storage} = app();
+  run(`
+    updateDate(new Date(2026, 10, 30, 12));
+    const exercise = customize.workoutPlan(0).exercises[0];
+    assert.equal(trainingHistory.recordSet(0, exercise, '8', '95.5'), true);
+    assert.equal(trainingHistory.recordSet(0, exercise, '10', ''), true);
+    assert.equal(trainingHistory.recordSet(0, exercise, '0', '80'), false);
+    assert.equal(trainingHistory.recordSet(1, exercise, '10', '80'), false);
+  `);
+  const reopened = app(storage.output);
+  reopened.run(`
+    updateDate(new Date(2026, 11, 7, 12));
+    const previous = trainingHistory.previousSets(today, 'Bench press · 4 × 8');
+    assert.equal(previous.date, '2026-11-30');
+    assert.equal(previous.sets[0].weight, 95.5);
+    assert.equal(previous.sets[0].reps, 8);
+    assert.equal(previous.sets[1].weight, null);
+    assert.equal(trainingHistory.dayHistory('2026-11-30',0).sets.length, 1);
+    assert.equal(trainingHistory.removeSet(0, '0', 0), false);
+  `);
+});
+
+test('meal estimates and offline asset versions still work', () => {
+  app().run(`
+    updateDate(new Date(2026, 11, 7, 12));
+    assert.equal(todayView.saveMeal(0, 'b', [1,5]), true);
+    assert.equal(Math.round(todayView.mealEntry(0, 'b').totals[0]), 163);
+    assert.equal(todayView.saveMeal(0, 'b', [0,0]), false);
+  `);
+  for (const match of html.matchAll(/<script src="([^"]+)"><\/script>/g)) {
+    assert.ok(read('sw.js').includes(`'./${match[1]}'`), `Offline bundle should include ${match[1]}`);
+  }
+});
