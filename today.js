@@ -48,6 +48,31 @@ const todayView = (() => {
     return true;
   }
 
+  let recentMeal = null;
+
+  function showLoggedMeal(key) {
+    recentMeal = {date:weekDate(day), key};
+    render();
+    document.querySelector('#meal-confirmation')?.focus?.();
+    announce('Meal saved.');
+  }
+
+  function confirmation(index) {
+    if (!recentMeal || recentMeal.date !== weekDate(index)) return '';
+    const {date, key} = recentMeal;
+    recentMeal = null;
+    const entry = mealEntry(index, key);
+    if (!entry) return '';
+    const label = mealNutrition.slots.find(slot => slot.key === key).label;
+    const weekday = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'long',timeZone:'UTC'});
+    const summary = ['kcal','g protein'].map((unit,i) => entry.totals[i] === null
+      ? (i === 0 ? 'Calories unknown' : 'Protein unknown')
+      : formatAmount(entry.totals[i],i) + ' ' + unit + (entry.incomplete[i] ? ' (partial)' : ''));
+    return `<section tabindex="-1" id="meal-confirmation"><h2>${label} logged for ${weekday}</h2>
+      <p>Meal estimate · ${summary.join(' · ')}</p>
+      ${date <= today ? `<button type="button" data-view-nutrition="${date}">View daily totals</button>` : ''}</section>`;
+  }
+
   function removeMeal(index, key) {
     if (!mealEntry(index, key)) return;
     delete state.mealLog[weekDate(index)][key];
@@ -109,17 +134,25 @@ const todayView = (() => {
     return Number.isFinite(number) && number >= 0 ? number : null;
   }
 
-  function totalsForToday() {
+  let selectedDate = null;
+
+  function selectDate(value) {
+    if (value && (!Number.isFinite(progressCharts.timeOf(value)) || value > today)) return false;
+    selectedDate = value && value !== today ? value : null;
+    return true;
+  }
+
+  function dailyTotals(date) {
     const partial = Array(5).fill(false);
     const totals = Array(targets.length).fill(null);
-    const index = todayIndex;
+    const index = (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7;
     for (const {key} of mealNutrition.slots) {
-      const entry = mealEntry(index, key);
+      const entry = mealEntry(index, key, date);
       if (!entry) continue;
       entry.incomplete.forEach((missing, i) => { partial[i] ||= missing; });
       entry.totals.forEach((value, i) => { if (value !== null) totals[i] = (totals[i] ?? 0) + value; });
     }
-    const values = targets.map((_, i) => manualNumber(state.nutrition[today]?.['n' + i]));
+    const values = targets.map((_, i) => manualNumber(state.nutrition[date]?.['n' + i]));
     return {totals, values, partial};
   }
 
@@ -137,7 +170,10 @@ const todayView = (() => {
   }
 
   function nutritionCard() {
-    const {totals, values, partial} = totalsForToday();
+    const date = selectedDate || today;
+    const historical = date !== today;
+    const {totals, values, partial} = dailyTotals(date);
+    const dateLabel = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
     const rows = targets.map(([label, target, unit], i) => {
       const value = values[i] ?? totals[i];
       return `<div class="nutrition-item">
@@ -150,7 +186,12 @@ const todayView = (() => {
     const fields = targets.map(([label, , unit], i) => `
       <label>${label} (${unit})<input type="number" min="0" step="any" inputmode="decimal"
         name="n${i}" value="${values[i] ?? ''}"></label>`).join('');
-    return `<section><h2>Today’s nutrition</h2><div class="nutrition-grid">${rows}</div>
+    const heading = historical ? 'Nutrition for ' + dateLabel : 'Today’s nutrition';
+    const card = `<section><h2>${heading}</h2><label>View nutrition by date<input id="nutrition-date" type="date" value="${date}" max="${today}"></label>
+      ${historical ? '<button type="button" id="nutrition-today">Back to today</button>' : ''}
+      <div class="nutrition-grid">${rows}</div>`;
+    if (historical) return card + '</section>';
+    return card + `
       <p class="muted">Meal estimates cover the planned ingredients you log. Include unlogged snacks, drinks, and any missing nutrition in your manual daily totals.</p>
       <details class="meal-portions">
         <summary>Enter daily totals manually</summary>
@@ -180,5 +221,5 @@ const todayView = (() => {
     </div></section>`;
   }
 
-  return {mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
+  return {showLoggedMeal, confirmation, selectDate, mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
 })();

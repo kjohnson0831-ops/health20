@@ -212,3 +212,37 @@ test('an accidental start can be canceled even with earlier activity that day', 
     assert.ok(trainingHistory.hasActivity(index));
   `);
 });
+
+test('Home nutrition calendar reads an earlier week and returns to today', () => {
+  app({mealLog:{'2026-11-30':{b:{amounts:[1,5]}}},nutrition:{'2026-11-30':{n1:'21'}}}).run(`
+    updateDate(new Date(2026,11,9,12));
+    assert.ok(todayView.selectDate('2026-11-30'));
+    const card = todayView.nutritionCard();
+    assert.ok(card.includes('163 kcal') && card.includes('21 g') && card.includes('Manual total'));
+    assert.ok(!card.includes('id="nutrition"'));
+    assert.equal(todayView.selectDate('2026-12-11'),false);
+    todayView.selectDate('2026-11-29');
+    assert.ok(todayView.nutritionCard().includes('No entry yet'));
+    todayView.selectDate(today);
+    assert.ok(todayView.nutritionCard().includes('Today’s nutrition'));
+  `);
+});
+
+test('meal confirmation links to totals for the logged day', () => {
+  app().run(`
+    updateDate(new Date(2026,11,9,12));
+    tab=1; day=0;
+    announce=()=>{};
+    document.querySelector=()=>null;
+    todayView.saveMeal(day,'b',[1,5]);
+    todayView.showLoggedMeal('b');
+    assert.ok(app.innerHTML.includes('Breakfast logged for Monday'));
+    assert.ok(app.innerHTML.includes('data-view-nutrition="2026-12-07"'));
+    todayView.selectDate('2026-12-07');
+    assert.ok(todayView.nutritionCard().includes('163 kcal'));
+    day=todayIndex;
+    todayView.saveMeal(day,'b',[1,5,0].slice(0,mealEditor.recipe(day,'b').length));
+    todayView.showLoggedMeal('b');
+    assert.ok(app.innerHTML.includes('data-view-nutrition="2026-12-09"'));
+  `);
+});

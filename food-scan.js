@@ -59,7 +59,7 @@ const foodScan = (() => {
     state.mealLog[date] ??= {};
     state.mealLog[date][key] = {day,recipe,amounts,text:recipe.map(i=>i.name).join(', ')};
     state.checks['m'+week+day+key+'0'] = true;
-    save(); render(); announce('Meal logged.');
+    save(); todayView.showLoggedMeal(key);
   }
   document.addEventListener('submit',event=>{
     if (event.target.id === 'import-meal') {event.preventDefault(); importReply(event.target);}
