@@ -100,5 +100,5 @@ const progressCharts = (() => {
     </section>`;
   }
 
-  return {render, seriesData};
+  return {timeOf, render, seriesData};
 })();

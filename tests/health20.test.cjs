@@ -165,3 +165,32 @@ test('Tuesday routine performed Wednesday keeps separate exercises and date afte
     assert.equal(trainingHistory.activeRoutine(),null);
   `);
 });
+
+test('Progress import reviews a batch, rejects invalid dates and skips repeats', () => {
+  const {run} = app();
+  run(`
+    let submitProgress;
+    document.addEventListener = (name,fn) => { if(name === 'submit') submitProgress=fn; };
+    const preview=document.getElementById('progress-preview'), button={};
+    preview.replaceChildren=()=>{preview.innerHTML='';};
+    preview.querySelector=()=>button;
+    announce=()=>{};
+  `);
+  run(read('progress-import.js').replace('const progressImport =','const testImport ='));
+  run(`
+    updateDate(new Date(2026,11,3,12));
+    const rows=[{date:'2026-12-01',weightLb:217.5},{date:'2026-12-02',ldlMgDl:102,hdlMgDl:56}];
+    const paste=(readings)=>submitProgress({preventDefault(){},target:{id:'progress-paste',elements:{reply:{value:JSON.stringify({readings})}}}});
+    paste([...rows,{date:'2026-02-30',weightLb:220}]);
+    assert.equal(preview.innerHTML,'');
+    paste(rows);
+    assert.equal(state.logs.length,0);
+    assert.ok(preview.innerHTML.includes('LDL 102 mg/dL'));
+    button.onclick();
+    assert.equal(state.logs.length,2);
+    assert.equal(progressCharts.seriesData(state.logs).lipids[0].hdl,56);
+    paste(rows);
+    assert.equal(preview.innerHTML,'');
+    assert.ok(document.getElementById('progress-message').textContent.includes('2 duplicates'));
+  `);
+});
