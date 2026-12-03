@@ -343,9 +343,33 @@ h3 { font-size: 16px; margin: 0; }
 }
 .routine-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 6px; }
 .routine-picker button { min-width: 0; overflow-wrap: anywhere; }
-.rest-timer h2 { margin: 0; }
-.rest-settings { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin: .75rem 0; }
-#rest-clock { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+body { background: #0e1714; }
+main { max-width: 720px; }
+header { font-size: .78rem; letter-spacing: .18em; }
+h1 { margin: .55rem 0 .85rem; line-height: 1.12; }
+main > section { background: #192720; border-color: #33483c; padding: clamp(14px, 3vw, 22px); }
+main > section > h2:first-child, .timer-heading h2 { margin: 0 0 .8rem; letter-spacing: -.025em; }
+main > small { display: block; margin: -.35rem 0 1rem; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid #abefbf; outline-offset: 2px;
+}
+nav { padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
+.nav-items, nav[data-expanded=true] .nav-items { display: flex; justify-content: center; margin: 0; }
+.menu-toggle { display: none; }
+.nav-items button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; flex: 1; min-width: 0; max-width: 112px; min-height: 50px; padding: 4px 1px;
+  color: #b9cabe; font-size: .76rem; text-align: center;
+}
+.nav-items button.active { background: #284435; color: #b8f5ca; font-weight: 700; }
+.nav-items b { margin: 0; width: auto; font-size: 1.25rem; line-height: 1.1; }
+.timer-heading, .rest-settings { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.timer-heading h2 { margin: 0; }
+.rest-settings { margin: 1rem 0; }
+#rest-clock { font-size: clamp(2rem, 7vw, 3rem); letter-spacing: -.045em; font-weight: 700; font-variant-numeric: tabular-nums; }
+#timer-length:not([hidden]) { display: flex; gap: .5rem; }
+#timer-length label { font-size: .8rem; color: #bacbc1; }
+#timer-length input { display: block; width: 4rem; margin: 2px 0 0; font-size: 1rem; }
 #rest-status:not(:empty) { display: block; color: #8ee0a6; margin-bottom: .5rem; }
 </style></head><body><main id="app"></main><div id="status-message" class="visually-hidden" role="status"></div><nav id="nav" aria-label="Health20 navigation">
 <div id="nav-items" class="nav-items"></div>
@@ -353,7 +377,7 @@ h3 { font-size: 16px; margin: 0; }
 </nav><script src="meals.js?v=9"></script>
 <script src="food-scan.js?v=20"></script>
 <script src="today.js?v=21"></script>
-<script src="rest-timer.js?v=22"></script>
+<script src="rest-timer.js?v=23"></script>
 <script src="customize.js?v=22"></script>
 <script src="meal-editor.js?v=9"></script>
 <script src="progress-charts.js?v=17"></script>
