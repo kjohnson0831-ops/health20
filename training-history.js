@@ -20,6 +20,12 @@ const trainingHistory = (() => {
       ? session.index : null;
   }
 
+  function selectedRoutine() {
+    const choice = state.workoutSelection;
+    if (choice?.date === today && Number.isInteger(choice.index) && choice.index >= 0 && choice.index < 7) return choice.index;
+    return activeRoutine() ?? todayIndex;
+  }
+
   function logDay(index) {
     return activeRoutine() === index ? todayIndex : index;
   }
@@ -227,6 +233,6 @@ const trainingHistory = (() => {
     document.querySelector(`[data-week-history="${weeksBack ? direction : 'older'}"]`)?.focus({preventScroll:true});
   }
 
-  return {hasActivity, activeRoutine, logDay, start, sessionControls, workoutCard, rememberCheck, submitSet, clickRemove, weeklyHistory, selectWeek,
+  return {hasActivity, activeRoutine, selectedRoutine, logDay, start, sessionControls, workoutCard, rememberCheck, submitSet, clickRemove, weeklyHistory, selectWeek,
     recordSet, removeSet, dayHistory, previousSets};
 })();

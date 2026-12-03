@@ -178,16 +178,15 @@ const todayView = (() => {
       const value = values[i] ?? totals[i];
       return `<div class="nutrition-item">
         <strong>${label}</strong>
-        <span>${value === null ? '—' : `${formatAmount(value, i)} ${unit}`}</span>
-        <span class="muted">${partial[i] && values[i] === null ? 'Partial estimate' : resultText(value, i)}${values[i] !== null ? ' · Manual total' : ''}</span>
-        <span class="muted">Daily target ${target} ${unit}</span>
+        <span class="nutrition-value">${value === null ? '—' : `${formatAmount(value, i)} ${unit}`}</span>
+        <span class="nutrition-detail muted">Target ${target} ${unit} · ${partial[i] && values[i] === null ? 'Partial estimate' : resultText(value, i)}${values[i] !== null ? ' · Manual total' : ''}</span>
       </div>`;
     }).join('');
     const fields = targets.map(([label, , unit], i) => `
       <label>${label} (${unit})<input type="number" min="0" step="any" inputmode="decimal"
         name="n${i}" value="${values[i] ?? ''}"></label>`).join('');
     const heading = historical ? 'Nutrition for ' + dateLabel : 'Today’s nutrition';
-    const card = `<section><h2>${heading}</h2><label>View nutrition by date<input id="nutrition-date" type="date" value="${date}" max="${today}"></label>
+    const card = `<section class="nutrition-summary"><h2>${heading}</h2><label class="nutrition-date-label">View nutrition by date<input id="nutrition-date" type="date" value="${date}" max="${today}"></label>
       ${historical ? '<button type="button" id="nutrition-today">Back to today</button>' : ''}
       <div class="nutrition-grid">${rows}</div>`;
     if (historical) return card + '</section>';
@@ -204,7 +203,7 @@ const todayView = (() => {
     const index = todayIndex;
     const plannedMeals = mealNutrition.slots.filter(({key}) => mealEditor.recipe(index, key).length);
     const nextMeal = plannedMeals.find(({key}) => !mealEntry(index, key));
-    const routine = trainingHistory.activeRoutine() ?? index;
+    const routine = trainingHistory.selectedRoutine();
     const plan = customize.workoutPlan(routine);
     const workoutTitle = routine === 6 && plan.title === 'Recovery' && !plan.exercises.length ? 'Rest or gentle walking' : plan.title;
     const meal = !plannedMeals.length ? '<p>No meals planned today.</p>'
@@ -215,8 +214,8 @@ const todayView = (() => {
         <button type="button" data-open-today="1"${nextMeal ? ` data-jump-meal="${nextMeal.key}"` : ''}>Open meal plan</button>
       </div>
       <div><h3>Workout</h3><p>${esc(workoutTitle)}</p>
-        ${plan.goal ? `<p class="muted">${state.cardio[week + index] || 0} / ${plan.goal} min cardio</p>` : ''}
-        <button type="button" data-open-today="2">Open workout</button>
+        ${plan.goal ? `<p class="muted">${state.cardio[week + trainingHistory.logDay(routine)] || 0} / ${plan.goal} min cardio</p>` : ''}
+        <button type="button" data-open-today="2">${trainingHistory.activeRoutine() === routine ? 'Resume workout' : 'Open workout'}</button>
       </div>
     </div></section>`;
   }

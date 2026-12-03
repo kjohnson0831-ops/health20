@@ -1,5 +1,5 @@
-const CACHE = 'health20-v20';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './meals.js?v=9', './food-scan.js?v=20', './today.js?v=20', './customize.js?v=15', './meal-editor.js?v=9', './progress-charts.js?v=17', './progress-import.js?v=17', './training-history.js?v=18'];
+const CACHE = 'health20-v21';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './meals.js?v=9', './food-scan.js?v=20', './today.js?v=21', './customize.js?v=15', './meal-editor.js?v=9', './progress-charts.js?v=17', './progress-import.js?v=17', './training-history.js?v=21'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
