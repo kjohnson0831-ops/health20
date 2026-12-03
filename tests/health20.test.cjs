@@ -106,6 +106,13 @@ test('reviewed photo portions update meal history and daily nutrition', () => {
     assert.deepEqual(Array.from(todayView.mealEntry(todayIndex,'b').totals),[150,24,75,0,null]);
     assert.ok(todayView.nutritionCard().includes('Partial estimate'));
     assert.ok(trainingHistory.dayHistory(today,todayIndex).meals.length);
+    tab = 1; day = 1; render();
+    assert.ok(app.innerHTML.includes('Import from ChatGPT'));
+    submit({target:{id:'import-log',elements:{slot:{value:'l'}},querySelectorAll:()=>[field]},preventDefault(){}});
+    assert.equal(todayView.mealEntry(1,'l').totals[0],150);
+    assert.equal(todayView.mealEntry(todayIndex,'l'),null);
+    tab = 0; render();
+    assert.ok(!app.innerHTML.includes('Import from ChatGPT'));
   `);
 });
 

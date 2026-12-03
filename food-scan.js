@@ -34,8 +34,8 @@ const foodScan = (() => {
   }
 
   function review(items, id = 'scan-log') {
-    const slots = mealNutrition.slots.map(s=>`<option value="${s.key}">${s.label}${todayView.mealEntry(todayIndex,s.key)?' (already logged)':''}</option>`);
-    return `<form id="${id}"><label>Log to<select name="slot">${slots.join('')}</select></label>
+    const slots = mealNutrition.slots.map(s=>`<option value="${s.key}">${s.label}${todayView.mealEntry(day,s.key)?' (already logged)':''}</option>`);
+    return `<form id="${id}"><label>Log to ${days[day]} · ${todayView.weekDate(day)}<select name="slot">${slots.join('')}</select></label>
       ${items.map((item,i)=>`<fieldset><legend>Food ${i+1}</legend>
         <label>Food and portion<input required maxlength="100" name="food" value="${esc(item.name)}"></label>
         <label>Servings eaten<input required type="number" name="amount" step="any" min="0" max="100" value="1"></label>
@@ -53,11 +53,12 @@ const foodScan = (() => {
         nutrition:Array.from(field.querySelectorAll('[name=nutrient]'),f=>f.value===''?null:f.valueAsNumber)});
     }
     if (!recipe.length || !mealNutrition.validRecipe(recipe)) return alert('Check the food names and enter at least one portion.');
-    if (todayView.mealEntry(todayIndex,key) && !confirm('Replace the meal already logged in this slot?')) return;
+    if (todayView.mealEntry(day,key) && !confirm('Replace the meal already logged in this slot?')) return;
+    const date = todayView.weekDate(day);
     state.mealLog ??= {};
-    state.mealLog[today] ??= {};
-    state.mealLog[today][key] = {day:todayIndex,recipe,amounts,text:recipe.map(i=>i.name).join(', ')};
-    state.checks['m'+week+todayIndex+key+'0'] = true;
+    state.mealLog[date] ??= {};
+    state.mealLog[date][key] = {day,recipe,amounts,text:recipe.map(i=>i.name).join(', ')};
+    state.checks['m'+week+day+key+'0'] = true;
     save(); render(); announce('Meal logged.');
   }
   document.addEventListener('submit',event=>{
