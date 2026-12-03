@@ -88,3 +88,23 @@ test('meal estimates and offline asset versions still work', () => {
     assert.ok(read('sw.js').includes(`'./${match[1]}'`), `Offline bundle should include ${match[1]}`);
   }
 });
+
+test('reviewed photo portions update meal history and daily nutrition', () => {
+  const {run} = app();
+  run(`
+    updateDate(new Date(2026,11,7,12));
+    document.querySelector = () => ({});
+    announce = () => {};
+    const field = {elements:{food:{value:'Greek yogurt'},amount:{valueAsNumber:1.5}},
+      querySelectorAll:()=>[100,16,50,0,null].map(n=>({value:n===null?'':String(n),valueAsNumber:n}))};
+    let submit;
+    document.addEventListener = (name,listener)=>{ if(name==='submit')submit=listener; };
+  `);
+  run(read('food-scan.js').replace('const foodScan =','const testedScan ='));
+  run(`
+    submit({target:{id:'scan-log',elements:{slot:{value:'b'}},querySelectorAll:()=>[field]},preventDefault(){}});
+    assert.deepEqual(Array.from(todayView.mealEntry(todayIndex,'b').totals),[150,24,75,0,null]);
+    assert.ok(todayView.nutritionCard().includes('Partial estimate'));
+    assert.ok(trainingHistory.dayHistory(today,todayIndex).meals.length);
+  `);
+});
