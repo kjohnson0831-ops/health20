@@ -287,11 +287,49 @@ h3 { font-size: 16px; margin: 0; }
 .logged-sets button { margin-left: 8px; }
 .history-day ul { padding-left: 20px; }
 .history-day li { margin: 5px 0; overflow-wrap: anywhere; }
+
+.food-entry { color-scheme: dark; }
+.food-entry > details > summary { cursor: pointer; font-size: 1.1rem; font-weight: 650; }
+.food-entry > details > p { color: #b8c9bd; }
+.food-entry form { display: grid; gap: 14px; min-width: 0; }
+.food-entry label:not([hidden]) { display: grid; gap: 6px; min-width: 0; }
+.food-entry :is(input, select, textarea) { width: 100%; min-width: 0; margin: 0; }
+.food-entry textarea {
+  display: block;
+  font: inherit;
+  line-height: 1.45;
+  color: inherit;
+  background: #17221b;
+  border: 1px solid #526958;
+  border-radius: 10px;
+  padding: 12px;
+  resize: vertical;
+}
+.food-entry textarea::placeholder { color: #a5b6aa; }
+.food-entry fieldset { min-width: 0; margin: 0; padding: 12px; border: 1px solid #415648; border-radius: 10px; }
+.food-entry fieldset label, .food-entry fieldset details { margin-top: 10px; }
+.food-entry [role=status]:empty { margin: 0; }
+.import-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.import-actions a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #415648;
+  border-radius: 10px;
+  text-align: center;
+}
+#manual-prompt:not([hidden]) { margin-bottom: 14px; }
 </style></head><body><main id="app"></main><div id="status-message" class="visually-hidden" role="status"></div><nav id="nav" aria-label="Health20 navigation">
 <div id="nav-items" class="nav-items"></div>
 <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="nav-items" aria-expanded="false">☰ Menu</button>
 </nav><script src="meals.js?v=9"></script>
-<script src="food-scan.js?v=10"></script>
+<script src="food-scan.js?v=11"></script>
 <script src="today.js?v=9"></script>
 <script src="customize.js?v=9"></script>
 <script src="meal-editor.js?v=9"></script>

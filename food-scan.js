@@ -5,12 +5,12 @@ const foodScan = (() => {
   const prompt = 'Analyze my meal photo for Health20. For each visible food, estimate the nutrients for the pictured portion. For a Nutrition Facts label, transcribe values for one labeled serving. Include the portion in each name. Use null for unknown nutrients, never 0 unless zero is appropriate. Return only JSON with an items array of up to 20 foods, each with name, caloriesKcal, proteinG, sodiumMg, saturatedFatG, and fiberG. Nutrient values must be numbers or null. If no food or label is identifiable, return {"items": []}.';
 
   function importCard() {
-    return `<section><details><summary>Import from ChatGPT</summary>
-      <p>Copy the prompt, open ChatGPT, and send it with your food or label photo. Paste the reply below.</p>
-      <button type="button" id="copy-meal-prompt">Copy prompt</button>
-      <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+    return `<section class="food-entry"><details><summary>Import from ChatGPT</summary>
+      <p>Send the prompt with your photo in ChatGPT, then paste the reply below.</p>
+      <div class="import-actions"><button type="button" id="copy-meal-prompt">Copy prompt</button>
+      <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a></div>
       <label id="manual-prompt" hidden>Copy this prompt<textarea readonly rows="6">${esc(prompt)}</textarea></label>
-      <form id="import-meal"><label>ChatGPT reply<textarea name="reply" required maxlength="50000" rows="4"></textarea></label>
+      <form id="import-meal"><label>ChatGPT reply<textarea name="reply" required maxlength="50000" rows="4" placeholder="Paste your ChatGPT reply here"></textarea></label>
         <button class="primary">Review meal</button></form>
       <p role="status" id="import-status"></p><div id="import-review"></div>
     </details></section>`;
@@ -49,7 +49,7 @@ const foodScan = (() => {
     }
   });
   function card() {
-    return importCard() + `<section><details><summary>Scan food</summary>
+    return importCard() + `<section class="food-entry"><details><summary>Scan food</summary>
       <p>Take a photo or choose one from Photos. Scanning sends the selected image to OpenAI through Render.</p>
       <form id="scan-photo">
         <label>Photo type<select name="mode"><option value="plate">Plate of food</option><option value="label">Nutrition Facts label</option></select></label>
