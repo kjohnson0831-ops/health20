@@ -246,3 +246,16 @@ test('meal confirmation links to totals for the logged day', () => {
     assert.ok(app.innerHTML.includes('data-view-nutrition="2026-12-09"'));
   `);
 });
+
+test('notes honor manual choices and isolate checkmarks and added text by date', () => {
+  const {run} = app({visibleHabits:[0, 3, 7], checks:{'h2026-12-037':true}, dailyNotes:{'2026-12-03':['Pack <lunch>']}});
+  run(`
+    updateDate(new Date(2026, 11, 3, 12));
+    assert.match(todayView.notesList(), /Walk after meals/);
+    assert.match(todayView.notesList(), /data-key="h2026-12-037" checked/);
+    assert.match(todayView.notesList(), /Pack &lt;lunch&gt;/);
+    assert.doesNotMatch(todayView.notesList(), /protein|sodium|workout/i);
+    updateDate(new Date(2026, 11, 4, 12));
+    assert.doesNotMatch(todayView.notesList(), /checked|Pack/);
+  `);
+});
