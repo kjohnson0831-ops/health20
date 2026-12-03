@@ -199,6 +199,45 @@ const todayView = (() => {
       </details></section>`;
   }
 
+  function habitsCard() {
+    const {totals, values, partial} = dailyTotals(today);
+    const defaultIds = [0, 3, 5, 6, 7, 8];
+    const selected = Array.isArray(state.visibleHabits) ? state.visibleHabits :
+      habits.map((_, id) => id).filter(id => defaultIds.includes(id) || state.checks['h' + today + id]);
+    const pending = [];
+    const complete = [];
+    const tracking = [];
+    const nutrientByHabit = {0:1, 1:0, 3:2, 4:3, 5:6};
+    habits.forEach((label, id) => {
+      if (!selected.includes(id)) return;
+      const key = 'h' + today + id;
+      const nutrient = nutrientByHabit[id];
+      if (nutrient === undefined) {
+        const checked = Boolean(state.checks[key]);
+        (checked ? complete : pending).push(`<label class="check"><input type="checkbox" data-habit-check="${id}" ${checked ? 'checked' : ''}>${label}</label>`);
+        return;
+      }
+      const value = values[nutrient] ?? totals[nutrient];
+      const done = value !== null && value >= thresholds[nutrient];
+      const amount = value === null ? 'No entry yet' : formatAmount(value, nutrient) + ' ' + targets[nutrient][2] + ' logged';
+      const estimate = partial[nutrient] && values[nutrient] === null ? ' · Partial estimate' : '';
+      if ([0, 2, 3].includes(nutrient)) {
+        const limit = nutrient === 0 ? '2,200–2,400 kcal' : label;
+        tracking.push(`<div class="habit-reading"><strong>${nutrient === 0 ? 'Calorie target · ' + limit : limit}</strong><small>${amount}${estimate}</small></div>`);
+      } else {
+        (done ? complete : pending).push(`<div class="habit-reading"><strong>${done ? '✓ ' : ''}${label}</strong><small>${amount} · Goal ${formatAmount(thresholds[nutrient], nutrient)} ${targets[nutrient][2]}${estimate}</small></div>`);
+      }
+    });
+    const choices = habits.map((label, id) => `<label class="check"><input type="checkbox" name="habit" value="${id}" ${selected.includes(id) ? 'checked' : ''}>${label}</label>`).join('');
+    return `<section id="daily-habits"><h2 tabindex="-1">Daily habits</h2>
+      ${complete.length + pending.length ? `<p class="habit-count">${complete.length} of ${complete.length + pending.length} complete</p>` : ''}
+      ${pending.join('')}
+      ${complete.length ? `<details class="habit-completed"><summary>Completed (${complete.length})</summary>${complete.join('')}</details>` : ''}
+      ${tracking.length ? `<h3>Daily intake</h3>${tracking.join('')}` : ''}
+      ${selected.length ? '' : '<p>Choose the habits you want to see here.</p>'}
+      <details class="habit-editor"><summary>Edit habits</summary><form id="habit-settings">${choices}<button class="primary">Save habits</button></form></details></section>`;
+  }
+
   function nextSteps() {
     const index = todayIndex;
     const plannedMeals = mealNutrition.slots.filter(({key}) => mealEditor.recipe(index, key).length);
@@ -220,5 +259,5 @@ const todayView = (() => {
     </div></section>`;
   }
 
-  return {showLoggedMeal, confirmation, selectDate, mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
+  return {habitsCard, showLoggedMeal, confirmation, selectDate, mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
 })();
