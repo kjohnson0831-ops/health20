@@ -136,10 +136,7 @@ const customize = (() => {
     const rest = day === 6 && !plan.exercises.length && !plan.goal;
     const showWorkout = `<section>
       <h2>${esc(plan.title)}</h2>
-      ${plan.exercises.map(item => {
-        const key = 'w' + week + day + '-' + item.id;
-        return `<label class="check"><input type="checkbox" data-key="${key}" ${state.checks[key] ? 'checked' : ''}>${esc(item.text)}</label>`;
-      }).join('')}
+      ${plan.exercises.map(item => trainingHistory.workoutCard(item, day)).join('')}
       ${rest ? '<p>Rest or gentle walking.</p>' : `
         <h3 class="cardio-title">Cardio${plan.goal ? ` · ${plan.goal} min goal` : ''}</h3>
         <p class="big">${state.cardio[week + day] || 0} min</p>
