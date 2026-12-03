@@ -194,3 +194,21 @@ test('Progress import reviews a batch, rejects invalid dates and skips repeats',
     assert.ok(document.getElementById('progress-message').textContent.includes('2 duplicates'));
   `);
 });
+
+test('an accidental start can be canceled even with earlier activity that day', () => {
+  app().run(`
+    updateDate(new Date(2026,11,9,12));
+    const index = todayIndex;
+    const item = customize.workoutPlan(index).exercises[0];
+    trainingHistory.recordSet(index,item,'8','');
+    state.cardio[week+index] = 10;
+    trainingHistory.start(index);
+    assert.ok(trainingHistory.sessionControls(index).includes('Cancel workout'));
+    trainingHistory.recordSet(index,item,'10','');
+    assert.ok(trainingHistory.sessionControls(index).includes('Finish workout'));
+    trainingHistory.removeSet(index,item.id,1);
+    assert.ok(trainingHistory.sessionControls(index).includes('Cancel workout'));
+    state.cardio[week+index] += 5;
+    assert.ok(trainingHistory.hasActivity(index));
+  `);
+});

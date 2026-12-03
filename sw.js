@@ -1,5 +1,5 @@
-const CACHE = 'health20-v17';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './meals.js?v=9', './food-scan.js?v=16', './today.js?v=14', './customize.js?v=15', './meal-editor.js?v=9', './progress-charts.js?v=17', './progress-import.js?v=17', './training-history.js?v=15'];
+const CACHE = 'health20-v18';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './meals.js?v=9', './food-scan.js?v=16', './today.js?v=14', './customize.js?v=15', './meal-editor.js?v=9', './progress-charts.js?v=17', './progress-import.js?v=17', './training-history.js?v=18'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -11,7 +11,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    Promise.all(['health20-v1', 'health20-v2', 'health20-v3', 'health20-v4', 'health20-v5', 'health20-v6', 'health20-v7', 'health20-v8', 'health20-v9', 'health20-v10', 'health20-v11', 'health20-v12', 'health20-v13', 'health20-v14', 'health20-v15', 'health20-v16'].map(name => caches.delete(name))).then(() => self.clients.claim())
+    Promise.all(['health20-v1', 'health20-v2', 'health20-v3', 'health20-v4', 'health20-v5', 'health20-v6', 'health20-v7', 'health20-v8', 'health20-v9', 'health20-v10', 'health20-v11', 'health20-v12', 'health20-v13', 'health20-v14', 'health20-v15', 'health20-v16', 'health20-v17'].map(name => caches.delete(name))).then(() => self.clients.claim())
   );
 });
 

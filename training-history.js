@@ -28,8 +28,25 @@ const trainingHistory = (() => {
     return logDay(index) === index ? id : 'routine:' + index + ':' + id;
   }
 
+  function activity(index) {
+    const exercises = customize.workoutPlan(index).exercises;
+    const counts = exercises.map(item => {
+      const id = index === todayIndex ? item.id : 'routine:' + index + ':' + item.id;
+      return [id, setRows(buckets(today)[id]).length, Boolean(state.checks[workoutKey(todayIndex, id)])];
+    });
+    return {counts, cardio:state.cardio[week + todayIndex] || 0};
+  }
+
+  function hasActivity(index) {
+    const current = activity(index);
+    const before = state.activeWorkout?.baseline;
+    const initial = new Map((before?.counts || []).map(([id, sets, checked]) => [id, {sets, checked}]));
+    return current.cardio > (before?.cardio || 0) || current.counts.some(([id, sets, checked]) =>
+      sets > (initial.get(id)?.sets || 0) || (checked && !initial.get(id)?.checked));
+  }
+
   function start(index) {
-    state.activeWorkout = {date:today, index};
+    state.activeWorkout = {date:today, index, baseline:activity(index)};
     save();
   }
 
@@ -37,7 +54,7 @@ const trainingHistory = (() => {
     const weekday = new Intl.DateTimeFormat('en-US', {weekday:'long', timeZone:'UTC'}).format(new Date(today + 'T00:00:00Z'));
     const dateLabel = weekday + ', ' + formatDate(today);
     if (activeRoutine() === index) return `<p>Logging this workout for <strong>${dateLabel}</strong>.</p>
-      <button type="button" data-end-session>Finish workout</button>`;
+      <button type="button" data-end-session>${hasActivity(index) ? 'Finish workout' : 'Cancel workout'}</button>`;
     return `<button class="primary" type="button" data-start-session>Start this workout</button>
       <p class="muted">Start to log this routine for today, ${dateLabel}.</p>`;
   }
@@ -210,6 +227,6 @@ const trainingHistory = (() => {
     document.querySelector(`[data-week-history="${weeksBack ? direction : 'older'}"]`)?.focus({preventScroll:true});
   }
 
-  return {activeRoutine, logDay, start, sessionControls, workoutCard, rememberCheck, submitSet, clickRemove, weeklyHistory, selectWeek,
+  return {hasActivity, activeRoutine, logDay, start, sessionControls, workoutCard, rememberCheck, submitSet, clickRemove, weeklyHistory, selectWeek,
     recordSet, removeSet, dayHistory, previousSets};
 })();
