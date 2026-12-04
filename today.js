@@ -108,7 +108,7 @@ const todayView = (() => {
       return `<section id="meal-${key}">
         <h2>${label}</h2>
         <p>${esc(mealText(index, key))}</p>
-        ${editor || `<button type="button" data-meal-editor-open="${key}">Edit meal</button>`}
+        ${editor}
         ${entry && entry.text !== mealText(index, key) ? `<p class="muted">Logged meal: ${esc(entry.text)}</p>` : ''}
         ${recipe.length ? `<p class="muted"><strong>${entry ? 'Logged estimate' : 'Planned estimate'}</strong><br>
           ${nutritionLine(totals)}${partial ? '<br>Missing nutrition values are excluded.' : ''}</p>
@@ -123,7 +123,8 @@ const todayView = (() => {
               <button class="primary">${entry ? 'Update logged meal' : 'Log adjusted meal'}</button>
             </form>
           </details>
-          ${entry ? '' : check([`${label} completed`], 'm' + week + index + key)}` : ''}
+          <button type="button" data-meal-editor-open="${key}" ${editor ? 'hidden' : ''}>Edit meal plan</button>
+          ${entry ? '' : check([`${label} completed`], 'm' + week + index + key)}` : (editor ? '' : `<button type="button" data-meal-editor-open="${key}">Plan this meal</button>`)}
       </section>`;
     }).join('');
   }
@@ -190,8 +191,8 @@ const todayView = (() => {
         <span class="nutrition-detail muted">Target ${target} ${unit} · ${partial[i] && values[i] === null ? 'Partial estimate' : resultText(value, i)}${values[i] !== null ? ' · Manual total' : ''}</span>
       </div>`;
     }).join('');
-    const fields = targets.map(([label, , unit], i) => `
-      <label>${label} (${unit})<input type="number" min="0" step="any" inputmode="decimal"
+    const fields = [6, 0, 1, 2, 3, 4, 5].map(i => `
+      <label>${targets[i][0]} (${targets[i][2]})<input type="number" min="0" step="any" inputmode="decimal"
         name="n${i}" value="${values[i] ?? ''}"></label>`).join('');
     const heading = historical ? 'Nutrition for ' + dateLabel : 'Today’s nutrition';
     const card = `<section class="nutrition-summary"><h2>${heading}</h2><label class="nutrition-date-label">View nutrition by date<input id="nutrition-date" type="date" value="${date}" max="${today}"></label>
@@ -201,7 +202,7 @@ const todayView = (() => {
     return card + `
       <p class="muted">Meal estimates cover the planned ingredients you log. Include unlogged snacks, drinks, and any missing nutrition in your manual daily totals.</p>
       <details class="meal-portions">
-        <summary>Enter daily totals manually</summary>
+        <summary>Log steps or daily totals</summary>
         <p>Enter your full daily total for a nutrient to use it in place of the meal estimate. Leave a field blank to use the estimate again.</p>
         <form id="nutrition">${fields}<button class="primary">Save totals</button></form>
       </details></section>`;

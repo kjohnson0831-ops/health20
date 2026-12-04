@@ -63,12 +63,12 @@ const customize = (() => {
   function shoppingPage() {
     const groups = groceryGroups();
     return `<h1>Shopping</h1>
-      <section><h2>Add an item</h2>
+      <section><details><summary>Add a grocery item</summary>
         <form id="grocery-add" class="edit-form">
           <label>Item name<input type="text" name="item" maxlength="100" required placeholder="e.g., Almond milk"></label>
           <label>Category<select name="group">${groups.map(([name], i) => `<option value="${i}">${esc(name)}</option>`).join('')}</select></label>
           <button class="primary">Add item</button>
-        </form>
+        </form></details>
       </section>
       <div class="row list-actions">
         <button type="button" data-grocery-edit>${shoppingEdit ? 'Done editing list' : 'Edit grocery list'}</button>
@@ -137,6 +137,7 @@ const customize = (() => {
     const showWorkout = `<section>
       <h2>${esc(plan.title)}</h2>
       ${rest ? '' : trainingHistory.sessionControls(day)}
+      ${restTimer.card()}
       ${plan.exercises.map(item => trainingHistory.workoutCard(item, day)).join('')}
       ${rest ? '<p>Rest or gentle walking.</p>' : `
         <h3 class="cardio-title">Cardio${plan.goal ? ` · ${plan.goal} min goal` : ''}</h3>
@@ -148,7 +149,7 @@ const customize = (() => {
       const selected = index === day;
       return `<button type="button" data-day="${index}" aria-pressed="${selected}" class="${selected ? 'active' : ''}">${esc(workoutPlan(index).title)}</button>`;
     }).join('');
-    return `<h1>Workout</h1><div class="routine-picker" role="group" aria-label="Choose a routine">${routines}</div>${restTimer.card()}${workoutDraft ? workoutEditor() : showWorkout}
+    return `<h1>Workout</h1><details><summary>Change routine · ${esc(plan.title)}</summary><div class="routine-picker" role="group" aria-label="Choose a routine">${routines}</div></details>${workoutDraft ? workoutEditor() : showWorkout}
       <section><h2>Weekly cardio</h2>${cardioSummary()}
         ${days.map((label, i) => {
           const {goal} = workoutPlan(i);
@@ -156,7 +157,7 @@ const customize = (() => {
           return goal || minutes ? `<p>${label}: ${minutes}${goal ? ' / ' + goal : ''} min</p>` : '';
         }).join('')}
       </section>
-      <section><h2>Training guidance</h2><p>Warm up 5 minutes. Rest 60–90 seconds between sets. Use moderate weights, breathe continuously, and avoid maximum-effort lifts. Moderate cardio should allow conversation. Follow clinician guidance on intensity.</p></section>`;
+      <section><details><summary>Training guidance</summary><p>Warm up 5 minutes. Rest 60–90 seconds between sets. Use moderate weights, breathe continuously, and avoid maximum-effort lifts. Moderate cardio should allow conversation. Follow clinician guidance on intensity.</p></details></section>`;
   }
 
   function focus(selector) {
@@ -230,6 +231,7 @@ const customize = (() => {
         return;
       }
       render();
+      document.querySelector('#grocery-add').closest('details').open = true;
       document.querySelector('#grocery-add select').value = String(group);
       focus('#grocery-add [name=item]');
       announce('Item added to shopping.');
