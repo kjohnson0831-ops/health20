@@ -381,6 +381,26 @@ nav { padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area
 main summary { cursor:pointer; min-height:44px; align-content:center; }
 .routine-picker { margin-top:.5rem; }
 .days + section { margin-top:.8rem; }
+@media (max-width: 600px) {
+  section[id^="meal-"] > button,
+  section[id^="meal-"] > .meal-portions,
+  section[id^="meal-"] [data-meal-form] > button,
+  .food-entry [data-remove-snack] {
+    width: 100%;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+  }
+  section[id^="meal-"] > button,
+  section[id^="meal-"] .meal-portions > summary,
+  .food-entry [data-remove-snack] { text-align: start; padding: 12px; }
+  section[id^="meal-"] .meal-portions > summary {
+    border: 1px solid #415648;
+    border-radius: 10px;
+  }
+  .food-entry:has(#snack-log) summary { padding-block: 10px; }
+  .food-entry:has(#snack-log) > div + details { margin-top: 8px; }
+  section[id^="meal-"] .portion-field { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
 </style></head><body><main id="app"></main><div id="status-message" class="visually-hidden" role="status"></div><nav id="nav" aria-label="Health20 navigation">
 <div id="nav-items" class="nav-items"></div>
 <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="nav-items" aria-expanded="false">☰ Menu</button>

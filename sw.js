@@ -1,4 +1,4 @@
-const CACHE = 'health20-v29';
+const CACHE = 'health20-v30';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png', './meals.js?v=9', './food-scan.js?v=27', './today.js?v=29', './rest-timer.js?v=23', './customize.js?v=28', './meal-editor.js?v=9', './progress-charts.js?v=17', './progress-import.js?v=17', './training-history.js?v=26'];
 
 self.addEventListener('install', event => {
