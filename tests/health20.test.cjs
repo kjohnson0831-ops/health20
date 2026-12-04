@@ -283,7 +283,16 @@ test('manual and imported snacks accumulate on the selected date and can be remo
     assert.equal(trainingHistory.dayHistory(week,day).meals.length,2);
     todayView.selectDate(date);
     assert.match(todayView.nutritionCard(),/320 kcal/);
-    todayView.removeMeal(day,todayView.snackKeys(date)[0]);
+    assert.match(foodScan.snacksCard(day), /Edit snack/);
+    assert.match(foodScan.snacksCard(day), /max="100" value="2"/);
+    const first = todayView.snackKeys(date)[0];
+    field.elements.amount.valueAsNumber=1;
+    field.elements.food.value='Edited yogurt';
+    submitSnack({preventDefault(){},target:{dataset:{editSnack:first},elements:{slot:{value:first}},querySelectorAll:()=>[field]}});
+    assert.equal(todayView.snackKeys(date).length,2);
+    assert.match(todayView.nutritionCard(),/240 kcal/);
+    assert.match(foodScan.snacksCard(day),/Edited yogurt/);
+    todayView.removeMeal(day,first);
     assert.match(todayView.nutritionCard(),/160 kcal/);
     assert.match(foodScan.snacksCard(day),/Crackers/);
   `);

@@ -33,16 +33,16 @@ const foodScan = (() => {
     }
   }
 
-  function review(items, id = 'scan-log') {
+  function review(items, id = 'scan-log', editKey = '') {
     const slots = mealNutrition.slots.map(s=>`<option value="${s.key}">${s.label}${todayView.mealEntry(day,s.key)?' (already logged)':''}</option>`);
     slots.push('<option value="snack">Snack</option>');
     const snack = id === 'snack-log';
-    return `<form id="${id}">${snack ? '<input type="hidden" name="slot" value="snack">' : `<label>Log to ${days[day]} · ${todayView.weekDate(day)}<select name="slot">${slots.join('')}</select></label>`}
+    return `<form id="${id}"${editKey ? ' data-edit-snack="' + editKey + '"' : ''}>${editKey ? `<input type="hidden" name="slot" value="${editKey}">` : snack ? '<input type="hidden" name="slot" value="snack">' : `<label>Log to ${days[day]} · ${todayView.weekDate(day)}<select name="slot">${slots.join('')}</select></label>`}
       ${items.map((item,i)=>`<fieldset><legend>Food ${i+1}</legend>
         <label>Food and portion<input required maxlength="100" name="food" value="${esc(item.name)}"></label>
-        <label>Servings eaten<input required type="number" name="amount" step="any" min="0" max="100" value="1"></label>
+        <label>Servings eaten<input required type="number" name="amount" step="any" min="0" max="100" value="${item.amount ?? 1}"></label>
         <details><summary>Nutrition per serving</summary>${labels.map((label,j)=>`<label>${label}<input type="number" name="nutrient" step="any" min="0" max="100000" value="${item.nutrition[j] ?? ''}"></label>`).join('')}</details>
-      </fieldset>`).join('')}<button class="primary">${snack ? 'Log snack' : 'Log meal'}</button></form>`;
+      </fieldset>`).join('')}<button class="primary">${editKey ? 'Save changes' : snack ? 'Log snack' : 'Log meal'}</button></form>`;
   }
   function snacksCard(index) {
     const date = todayView.weekDate(index);
@@ -50,6 +50,7 @@ const foodScan = (() => {
       const entry = todayView.mealEntry(index, key, date);
       if (!entry) return '';
       return `<div><strong>${esc(entry.text)}</strong><p class="muted">${todayView.nutritionLine(entry.totals)}</p>
+        <details><summary>Edit snack</summary>${review(entry.recipe.map((item,i) => ({...item,amount:entry.amounts[i]})), 'edit-' + key, key)}</details>
         <button type="button" data-remove-snack="${key}">Remove snack</button></div>`;
     }).join('');
     return `<section class="food-entry"><h2>Snacks</h2>${rows}
@@ -81,7 +82,8 @@ const foodScan = (() => {
         nutrition:Array.from(field.querySelectorAll('[name=nutrient]'),f=>f.value===''?null:f.valueAsNumber)});
     }
     if (!recipe.length || !mealNutrition.validRecipe(recipe)) return alert('Check the food names and enter at least one portion.');
-    if (todayView.mealEntry(day,key) && !confirm('Replace the meal already logged in this slot?')) return;
+    if (form.dataset?.editSnack && !todayView.mealEntry(day,key)) return;
+    if (!form.dataset?.editSnack && todayView.mealEntry(day,key) && !confirm('Replace the meal already logged in this slot?')) return;
     state.mealLog ??= {};
     state.mealLog[date] ??= {};
     state.mealLog[date][key] = {day,recipe,amounts,text:recipe.map(i=>i.name).join(', ')};
@@ -90,7 +92,7 @@ const foodScan = (() => {
   }
   document.addEventListener('submit',event=>{
     if (event.target.id === 'import-meal') {event.preventDefault(); importReply(event.target);}
-    if (['import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
+    if (event.target.dataset?.editSnack || ['import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
   });
   return {card: importCard, snacksCard};
 })();
