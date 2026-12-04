@@ -100,6 +100,9 @@ const todayView = (() => {
       const {totals, incomplete} = entry ?? mealNutrition.summarize(recipe);
       const partial = incomplete.some(Boolean);
       const editor = mealEditor.renderEditor(key);
+      const description = entry
+        ? mealEditor.describe(recipe.map((item, i) => ({...item, quantity:amounts[i]})).filter(item => item.quantity > 0))
+        : mealText(index, key);
       const fields = recipe.map((item, i) => `
         <label class="portion-field"><span>${esc(item.name)} (${esc(item.unit)})</span>
           <input name="portion${i}" type="number" required min="0" max="100"
@@ -107,9 +110,8 @@ const todayView = (() => {
         </label>`).join('');
       return `<section id="meal-${key}">
         <h2>${label}</h2>
-        <p>${esc(mealText(index, key))}</p>
+        <p>${esc(description)}</p>
         ${editor}
-        ${entry && entry.text !== mealText(index, key) ? `<p class="muted">Logged meal: ${esc(entry.text)}</p>` : ''}
         ${recipe.length ? `<p class="muted"><strong>${entry ? 'Logged estimate' : 'Planned estimate'}</strong><br>
           ${nutritionLine(totals)}${partial ? '<br>Missing nutrition values are excluded.' : ''}</p>
           ${entry

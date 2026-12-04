@@ -297,3 +297,17 @@ test('manual and imported snacks accumulate on the selected date and can be remo
     assert.match(foodScan.snacksCard(day),/Crackers/);
   `);
 });
+
+test('dinner card shows the logged food until it is removed', () => {
+  app().run(`
+    updateDate(new Date(2026,11,3,12));
+    const planned = meals[3][1];
+    const cards = () => todayView.mealCards(3);
+    assert.ok(cards().includes(planned));
+    state.mealLog[today] = {d:{amounts:[0.5],recipe:[{key:'custom',name:'Tuna',unit:'serving',quantity:1}]}};
+    assert.ok(cards().includes('Tuna · 0.5 serving'));
+    assert.ok(!cards().includes(planned));
+    todayView.removeMeal(3,'d');
+    assert.ok(cards().includes(planned));
+  `);
+});
