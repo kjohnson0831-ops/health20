@@ -103,7 +103,7 @@ test('reviewed photo portions update meal history and daily nutrition', () => {
   run(read('food-scan.js').replace('const foodScan =','const testedScan ='));
   run(`
     submit({target:{id:'scan-log',elements:{slot:{value:'b'}},querySelectorAll:()=>[field]},preventDefault(){}});
-    assert.deepEqual(Array.from(todayView.mealEntry(todayIndex,'b').totals),[150,24,75,0,null]);
+    assert.deepEqual(Array.from(todayView.mealEntry(todayIndex,'b').totals),[150,24,75,0,null,null]);
     assert.ok(todayView.nutritionCard().includes('Partial estimate'));
     assert.ok(trainingHistory.dayHistory(today,todayIndex).meals.length);
     tab = 1; day = 1; render();
@@ -134,6 +134,11 @@ test('ChatGPT import validates nutrient units and preserves unknown values befor
     assert.ok(panel.innerHTML.includes('Egg &amp; toast'));
     assert.ok(panel.innerHTML.includes('value="155"'));
     assert.equal(mealNutrition.slots.some(s => todayView.mealEntry(todayIndex,s.key)),false);
+    food.solubleFiberG = 2;
+    reply.value = JSON.stringify({items:[food]});
+    submitImport();
+    assert.ok(panel.innerHTML.includes('Soluble fiber (g)'));
+    assert.equal(mealNutrition.summarize([{key:'custom',quantity:1.5,nutrition:[150,5,0,0,4,2]}]).totals[5],3);
     food.sodiumMg = '155 mg';
     reply.value = JSON.stringify({items:[food]});
     submitImport();

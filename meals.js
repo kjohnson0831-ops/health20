@@ -85,7 +85,7 @@ const mealNutrition = (() => {
   ).values()].sort((a, b) => a.name.localeCompare(b.name));
 
   function validNutrition(values) {
-    return Array.isArray(values) && values.length === 5 && values.every(value =>
+    return Array.isArray(values) && [5, 6].includes(values.length) && values.every(value =>
       value === null || (Number.isFinite(value) && value >= 0 && value <= 100000));
   }
 
@@ -100,17 +100,19 @@ const mealNutrition = (() => {
   }
 
   function valuesPerUnit(item) {
-    if (item.key === 'custom') return item.nutrition ?? [null, null, null, null, null];
+    if (item.key === 'custom') return item.nutrition?.slice() ?? Array(6).fill(null);
     return foods[item.key].slice(1).map(value => value * item.gramsPerUnit / 100);
   }
 
   function summarize(recipe, amounts = recipe.map(item => item.quantity)) {
-    const totals = [null, null, null, null, null];
-    const incomplete = [false, false, false, false, false];
+    const totals = Array(6).fill(null);
+    const incomplete = Array(6).fill(false);
     recipe.forEach((item, index) => {
       const amount = amounts[index];
       if (amount === 0) return;
-      valuesPerUnit(item).forEach((value, i) => {
+      const values = valuesPerUnit(item);
+      if (values.length === 5) values.push(values[4] === 0 ? 0 : null);
+      values.forEach((value, i) => {
         if (value === null) incomplete[i] = true;
         else totals[i] = (totals[i] ?? 0) + value * amount;
       });

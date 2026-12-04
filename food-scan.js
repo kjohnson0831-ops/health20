@@ -1,6 +1,6 @@
 const foodScan = (() => {
-  const labels = ['Calories (kcal)','Protein (g)','Sodium (mg)','Saturated fat (g)','Fiber (g)'];
-  const nutrientKeys = ['caloriesKcal', 'proteinG', 'sodiumMg', 'saturatedFatG', 'fiberG'];
+  const labels = ['Calories (kcal)','Protein (g)','Sodium (mg)','Saturated fat (g)','Total fiber (g)', 'Soluble fiber (g)'];
+  const nutrientKeys = ['caloriesKcal', 'proteinG', 'sodiumMg', 'saturatedFatG', 'fiberG', 'solubleFiberG'];
 
   function importCard() {
     return `<section class="food-entry"><details><summary>Import from ChatGPT</summary>
@@ -21,7 +21,7 @@ const foodScan = (() => {
       const items = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)).items;
       if (!Array.isArray(items) || !items.length || items.length > 20) throw Error();
       const foods = items.map(item => {
-        const nutrition = nutrientKeys.map(key => item[key]);
+        const nutrition = nutrientKeys.map(key => item[key] ?? null);
         if (typeof item.name !== 'string' || !item.name.trim() || item.name.length > 100 ||
             !mealNutrition.validNutrition(nutrition)) throw Error();
         return {name:item.name.trim(), nutrition};
@@ -54,7 +54,7 @@ const foodScan = (() => {
         <button type="button" data-remove-snack="${key}">Remove snack</button></div>`;
     }).join('');
     return `<section class="food-entry"><h2>Snacks</h2>${rows}
-      <details><summary>Add snack</summary>${review([{name:'',nutrition:Array(5).fill(null)}], 'snack-log')}</details></section>`;
+      <details><summary>Add snack</summary>${review([{name:'',nutrition:Array(labels.length).fill(null)}], 'snack-log')}</details></section>`;
   }
 
   document.addEventListener('click', event => {

@@ -1,7 +1,7 @@
 const mealEditor = (() => {
   let active = null;
   const maxIngredients = 20;
-  const nutrientLabels = ['Calories (kcal)', 'Protein (g)', 'Sodium (mg)', 'Saturated fat (g)', 'Fiber (g)'];
+  const nutrientLabels = ['Calories (kcal)', 'Protein (g)', 'Sodium (mg)', 'Saturated fat (g)', 'Total fiber (g)', 'Soluble fiber (g)'];
 
   function savedFoods() {
     return Array.isArray(state.savedFoods)

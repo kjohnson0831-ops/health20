@@ -87,7 +87,7 @@ const todayView = (() => {
   function nutritionLine(totals) {
     if (totals.every(value => value === null)) return 'Nutrition unavailable';
     return totals.flatMap((value, index) => value === null ? [] :
-      [`${formatAmount(value, index)} ${['kcal', 'g protein', 'mg sodium', 'g sat. fat', 'g fiber'][index]}`]
+      [`${formatAmount(value, index)} ${['kcal', 'g protein', 'mg sodium', 'g sat. fat', 'g fiber', 'g soluble fiber'][index]}`]
     ).join(' · ');
   }
 
@@ -154,7 +154,7 @@ const todayView = (() => {
   }
 
   function dailyTotals(date) {
-    const partial = Array(5).fill(false);
+    const partial = Array(6).fill(false);
     const totals = Array(targets.length).fill(null);
     const index = (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7;
     for (const {key} of loggedSlots(date)) {
