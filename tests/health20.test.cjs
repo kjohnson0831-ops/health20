@@ -259,3 +259,32 @@ test('notes honor manual choices and isolate checkmarks and added text by date',
     assert.doesNotMatch(todayView.notesList(), /checked|Pack/);
   `);
 });
+
+test('manual and imported snacks accumulate on the selected date and can be removed independently', () => {
+  const {run} = app();
+  run(`
+    updateDate(new Date(2026,11,9,12));
+    day = 1;
+    let submitSnack;
+    document.addEventListener = (name, fn) => { if (name === 'submit') submitSnack = fn; };
+    document.querySelector = () => null;
+    const field = {elements:{food:{value:'Yogurt'},amount:{valueAsNumber:2}},
+      querySelectorAll:()=>[80,6,null,0,0].map(n=>({value:n===null?'':String(n),valueAsNumber:n}))};
+    const logSnack = id => submitSnack({preventDefault(){},target:{id,elements:{slot:{value:'snack'}},querySelectorAll:()=>[field]}});
+  `);
+  run(read('food-scan.js').replace('const foodScan =','const testSnacks ='));
+  run(`
+    logSnack('snack-log');
+    field.elements.food.value='Crackers';
+    logSnack('import-log');
+    const date=todayView.weekDate(day);
+    assert.equal(todayView.snackKeys(date).length,2);
+    assert.equal(todayView.snackKeys(today).length,0);
+    assert.equal(trainingHistory.dayHistory(week,day).meals.length,2);
+    todayView.selectDate(date);
+    assert.match(todayView.nutritionCard(),/320 kcal/);
+    todayView.removeMeal(day,todayView.snackKeys(date)[0]);
+    assert.match(todayView.nutritionCard(),/160 kcal/);
+    assert.match(foodScan.snacksCard(day),/Crackers/);
+  `);
+});

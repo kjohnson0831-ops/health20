@@ -184,7 +184,7 @@ const trainingHistory = (() => {
 
   function dayHistory(mondayKey, index) {
     const date = offsetDate(mondayKey, index);
-    const meals = mealNutrition.slots.flatMap(({key,label}) => {
+    const meals = todayView.loggedSlots(date).flatMap(({key,label}) => {
       const entry = todayView.mealEntry(index, key, date);
       if (entry) return [{label, text:entry.text}];
       return state.checks['m' + mondayKey + index + key + '0'] ? [{label, text:'Marked complete'}] : [];

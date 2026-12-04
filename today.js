@@ -63,7 +63,7 @@ const todayView = (() => {
     recentMeal = null;
     const entry = mealEntry(index, key);
     if (!entry) return '';
-    const label = mealNutrition.slots.find(slot => slot.key === key).label;
+    const label = loggedSlots(date).find(slot => slot.key === key).label;
     const weekday = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'long',timeZone:'UTC'});
     const summary = ['kcal','g protein'].map((unit,i) => entry.totals[i] === null
       ? (i === 0 ? 'Calories unknown' : 'Protein unknown')
@@ -142,11 +142,19 @@ const todayView = (() => {
     return true;
   }
 
+  function snackKeys(date) {
+    return Object.keys(state.mealLog?.[date] || {}).filter(key => /^snack-\d+$/.test(key));
+  }
+
+  function loggedSlots(date) {
+    return mealNutrition.slots.concat(snackKeys(date).map(key => ({key, label:'Snack'})));
+  }
+
   function dailyTotals(date) {
     const partial = Array(5).fill(false);
     const totals = Array(targets.length).fill(null);
     const index = (new Date(date + 'T00:00:00Z').getUTCDay() + 6) % 7;
-    for (const {key} of mealNutrition.slots) {
+    for (const {key} of loggedSlots(date)) {
       const entry = mealEntry(index, key, date);
       if (!entry) continue;
       entry.incomplete.forEach((missing, i) => { partial[i] ||= missing; });
@@ -230,5 +238,5 @@ const todayView = (() => {
     </div></section>`;
   }
 
-  return {notesList, showLoggedMeal, confirmation, selectDate, mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
+  return {snackKeys, loggedSlots, nutritionLine, notesList, showLoggedMeal, confirmation, selectDate, mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
 })();
