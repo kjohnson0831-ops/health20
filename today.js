@@ -115,7 +115,7 @@ const todayView = (() => {
         ${recipe.length ? `<p class="muted"><strong>${entry ? 'Logged estimate' : 'Planned estimate'}</strong><br>
           ${nutritionLine(totals)}${partial ? '<br>Missing nutrition values are excluded.' : ''}</p>
           ${entry
-            ? `<button type="button" data-remove-meal="${key}">Remove from log</button>`
+            ? `${foodScan.editCard(entry,key)}<button type="button" data-remove-meal="${key}">Remove from log</button>`
             : `<button type="button" class="primary" data-add-meal="${key}">Log this meal</button>`}
           <details class="meal-portions">
             <summary>${entry ? 'Edit logged portions' : 'Adjust portions for this log'}</summary>
@@ -180,6 +180,49 @@ const todayView = (() => {
     return value >= thresholds[index] ? 'Daily minimum reached' : `${remaining} ${unit} to daily minimum`;
   }
 
+  let mode = 'day';
+  function setMode(value) { mode = value === 'week' ? 'week' : 'day'; }
+
+  function sources(date, nutrient, manual) {
+    const index = (new Date(date+'T00:00:00Z').getUTCDay()+6)%7;
+    const rows = [];
+    if (manual !== null) rows.push('Manual daily total overrides meal estimates.');
+    for (const {key,label} of loggedSlots(date)) {
+      const entry = mealEntry(index,key,date);
+      if (!entry || nutrient === 6) continue;
+      entry.recipe.forEach((item,j) => {
+        if (!entry.amounts[j]) return;
+        const value = mealNutrition.summarize([item],[entry.amounts[j]]).totals[nutrient];
+        const source = item.key !== 'custom' ? 'Estimate' : item.source || 'Unspecified';
+        const amount = value === null ? 'Unknown' : formatAmount(value,nutrient)+' '+targets[nutrient][2]+' · '+esc(source);
+        rows.push(esc(label)+' · '+esc(item.name)+' · '+amount);
+      });
+    }
+    return rows.map(row => '<p>'+row+'</p>').join('') || '<p>No entries for this date.</p>';
+  }
+
+  function weekSummary(date) {
+    const cursor = new Date(date+'T00:00:00Z');
+    cursor.setUTCDate(cursor.getUTCDate()-(cursor.getUTCDay()+6)%7);
+    const start = cursor.toISOString().slice(0,10);
+    const sums = targets.map(()=>0), counts = targets.map(()=>0), partials = targets.map(()=>false);
+    let logged = 0, end;
+    for (let d=0; d<7; d++,cursor.setUTCDate(cursor.getUTCDate()+1)) {
+      end = cursor.toISOString().slice(0,10);
+      if (end > today) continue;
+      const {values,totals,partial} = dailyTotals(end);
+      const numbers = values.map((v,i)=>v ?? totals[i]);
+      if (numbers.some(v=>v !== null) || loggedSlots(end).some(slot=>mealEntry(d,slot.key,end))) logged++;
+      numbers.forEach((v,i)=>{
+        if (v === null) return;
+        sums[i] += v; counts[i]++;
+        if (values[i] === null && partial[i]) partials[i] = true;
+      });
+    }
+    return `<p>${start} to ${end} · ${logged} of 7 days logged</p><h3>Daily averages</h3><div class="nutrition-grid">${targets.map(([label,,unit],i)=>
+      `<div class="nutrition-item"><strong>${label}</strong><span class="nutrition-value">${counts[i] ? formatAmount(sums[i]/counts[i],i)+' '+unit : '—'}</span><small>${counts[i]} ${counts[i] === 1 ? 'day' : 'days'} with a value${partials[i] ? ' · Partial estimate' : ''}</small></div>`).join('')}</div>`;
+  }
+
   function nutritionCard() {
     const date = selectedDate || today;
     const historical = date !== today;
@@ -187,20 +230,20 @@ const todayView = (() => {
     const dateLabel = new Date(date + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});
     const rows = targets.map(([label, target, unit], i) => {
       const value = values[i] ?? totals[i];
-      return `<div class="nutrition-item">
+      return `<details class="nutrition-item"><summary>
         <strong>${label}</strong>
         <span class="nutrition-value">${value === null ? '—' : `${formatAmount(value, i)} ${unit}`}</span>
         <span class="nutrition-detail muted">Target ${target} ${unit} · ${partial[i] && values[i] === null ? 'Partial estimate' : resultText(value, i)}${values[i] !== null ? ' · Manual total' : ''}</span>
-      </div>`;
+      </summary>${sources(date,i,values[i])}</details>`;
     }).join('');
     const fields = [6, 0, 1, 2, 3, 4, 5].map(i => `
       <label>${targets[i][0]} (${targets[i][2]})<input type="number" min="0" step="any" inputmode="decimal"
         name="n${i}" value="${values[i] ?? ''}"></label>`).join('');
     const heading = historical ? 'Nutrition for ' + dateLabel : 'Today’s nutrition';
-    const card = `<section class="nutrition-summary"><h2>${heading}</h2><label class="nutrition-date-label">View nutrition by date<input id="nutrition-date" type="date" value="${date}" max="${today}"></label>
+    const card = `<section class="nutrition-summary"><h2>${mode === 'week' ? 'Weekly nutrition' : heading}</h2><div>${['day','week'].map(m=>`<button data-nutrition-mode="${m}" aria-pressed="${m===mode}">${m==='day'?'Day':'Week'}</button>`).join(' ')}</div><label class="nutrition-date-label">View nutrition by date<input id="nutrition-date" type="date" value="${date}" max="${today}"></label>
       ${historical ? '<button type="button" id="nutrition-today">Back to today</button>' : ''}
-      <div class="nutrition-grid">${rows}</div>`;
-    if (historical) return card + '</section>';
+      ${mode === 'week' ? weekSummary(date) : '<div class="nutrition-grid">'+rows+'</div>'}`;
+    if (historical || mode === 'week') return card + '</section>';
     return card + `
       <p class="muted">Meal estimates cover the planned ingredients you log. Include unlogged snacks, drinks, and any missing nutrition in your manual daily totals.</p>
       <details class="meal-portions">
@@ -241,5 +284,5 @@ const todayView = (() => {
     </div></section>`;
   }
 
-  return {snackKeys, loggedSlots, nutritionLine, notesList, showLoggedMeal, confirmation, selectDate, mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
+  return {setMode, snackKeys, loggedSlots, nutritionLine, notesList, showLoggedMeal, confirmation, selectDate, mealEntry, mealCards, nextSteps, nutritionCard, removeMeal, saveMeal, weekDate};
 })();

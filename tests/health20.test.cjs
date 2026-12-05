@@ -316,3 +316,17 @@ test('dinner card shows the logged food until it is removed', () => {
     assert.ok(cards().includes(planned));
   `);
 });
+
+test('weekly averages use known days per nutrient, with overrides and ingredient sources', () => {
+  app().run(`
+    updateDate(new Date(2026,11,9,12));
+    const oats = {name:'Oats',key:'custom',quantity:1,unit:'serving',source:'Label',nutrition:[150,5,0,0,4,2]};
+    state.mealLog['2026-12-07'] = {b:{amounts:[1],recipe:[oats]}};
+    state.nutrition['2026-12-08'] = {n0:'250',n1:'0'};
+    todayView.selectDate('2026-12-07');
+    assert.ok(todayView.nutritionCard().includes('Breakfast · Oats · 2 g · Label'));
+    todayView.setMode('week');
+    const weekCard = todayView.nutritionCard();
+    for (const match of ['2 of 7 days logged','200 kcal','2.5 g','1 day with a value']) assert.ok(weekCard.includes(match));
+  `);
+});

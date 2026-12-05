@@ -24,7 +24,7 @@ const foodScan = (() => {
         const nutrition = nutrientKeys.map(key => item[key] ?? null);
         if (typeof item.name !== 'string' || !item.name.trim() || item.name.length > 100 ||
             !mealNutrition.validNutrition(nutrition)) throw Error();
-        return {name:item.name.trim(), nutrition};
+        return {name:item.name.trim(), nutrition, source:item.source};
       });
       panel.innerHTML = review(foods, 'import-log');
       status.textContent = 'Check the portions, choose a meal, then tap Log meal.';
@@ -33,16 +33,42 @@ const foodScan = (() => {
     }
   }
 
+  function foodRow(item) {
+    return `<fieldset><legend>Food</legend>
+        <label>Food and portion<input required maxlength="100" name="food" value="${esc(item.name)}"></label>
+        <label>Servings eaten<input required type="number" name="amount" step="any" min="0" max="100" value="${esc(item.amount ?? 1)}"></label>
+        <label>Nutrition source<select name="source">${['Unspecified','Label','Estimate'].map(source => `<option${source === item.source ? ' selected' : ''}>${source}</option>`).join('')}</select></label>
+        <details><summary>Nutrition per serving</summary>${labels.map((label,j)=>`<label>${label}<input type="number" name="nutrient" step="any" min="0" max="100000" value="${esc(item.nutrition?.[j] ?? '')}"></label>`).join('')}</details>
+      <button type="button" data-drop-food>Remove food</button></fieldset>`;
+  }
+
+  function portions(entry) {
+    return entry.recipe.map((item,i) => ({
+      name:item.key === 'custom' ? item.name : item.name + ' (' + item.unit + ')',
+      nutrition:mealNutrition.summarize([item],[1]).totals,
+      amount:entry.amounts[i], source:item.source || (item.key === 'custom' ? 'Unspecified' : 'Estimate')
+    }));
+  }
+
+  function editCard(entry,key) {
+    return `<details><summary>Edit ${key.startsWith('snack-') ? 'snack' : 'meal'}</summary>${review(portions(entry),'edit-'+key,key)}</details>
+      <button type="button" data-save-favorite="${key}">Save to favorites</button>`;
+  }
+
+  function favoritesCard() {
+    const meals = Array.isArray(state.favoriteMeals) ? state.favoriteMeals : [];
+    if (!meals.length) return '';
+    return `<section><details><summary>Saved meals</summary>${meals.map((meal,i) =>
+      `<details><summary>${esc(meal.name)} · Log again</summary>${review(meal.items,'favorite-'+i)}
+      <button type="button" data-delete-favorite="${i}">Remove from saved meals</button></details>`).join('')}</details></section>`;
+  }
+
   function review(items, id = 'scan-log', editKey = '') {
     const slots = mealNutrition.slots.map(s=>`<option value="${s.key}">${s.label}${todayView.mealEntry(day,s.key)?' (already logged)':''}</option>`);
     slots.push('<option value="snack">Snack</option>');
     const snack = id === 'snack-log';
     return `<form id="${id}"${editKey ? ' data-edit-snack="' + editKey + '"' : ''}>${editKey ? `<input type="hidden" name="slot" value="${editKey}">` : snack ? '<input type="hidden" name="slot" value="snack">' : `<label>Log to ${days[day]} · ${todayView.weekDate(day)}<select name="slot">${slots.join('')}</select></label>`}
-      ${items.map((item,i)=>`<fieldset><legend>Food ${i+1}</legend>
-        <label>Food and portion<input required maxlength="100" name="food" value="${esc(item.name)}"></label>
-        <label>Servings eaten<input required type="number" name="amount" step="any" min="0" max="100" value="${item.amount ?? 1}"></label>
-        <details><summary>Nutrition per serving</summary>${labels.map((label,j)=>`<label>${label}<input type="number" name="nutrient" step="any" min="0" max="100000" value="${item.nutrition[j] ?? ''}"></label>`).join('')}</details>
-      </fieldset>`).join('')}<button class="primary">${editKey ? 'Save changes' : snack ? 'Log snack' : 'Log meal'}</button></form>`;
+      ${items.map(foodRow).join('')}<button type="button" data-add-food>Add food</button><button class="primary">${editKey ? 'Save changes' : snack ? 'Log snack' : 'Log meal'}</button></form>`;
   }
   function snacksCard(index) {
     const date = todayView.weekDate(index);
@@ -50,7 +76,7 @@ const foodScan = (() => {
       const entry = todayView.mealEntry(index, key, date);
       if (!entry) return '';
       return `<div><strong>${esc(entry.text)}</strong><p class="muted">${todayView.nutritionLine(entry.totals)}</p>
-        <details><summary>Edit snack</summary>${review(entry.recipe.map((item,i) => ({...item,amount:entry.amounts[i]})), 'edit-' + key, key)}</details>
+        ${editCard(entry,key)}
         <button type="button" data-remove-snack="${key}">Remove snack</button></div>`;
     }).join('');
     return `<section class="food-entry"><h2>Snacks</h2>${rows}
@@ -58,6 +84,25 @@ const foodScan = (() => {
   }
 
   document.addEventListener('click', event => {
+    const action = event.target.closest('button');
+    if (action?.hasAttribute('data-add-food')) {
+      if (action.form.querySelectorAll('fieldset').length >= 20) return alert('Maximum 20 foods per meal.');
+      action.insertAdjacentHTML('beforebegin',foodRow({name:'',nutrition:[]}));
+      action.previousElementSibling.querySelector('input').focus();
+      return;
+    }
+    if (action?.hasAttribute('data-drop-food')) return action.closest('fieldset').remove();
+    if (action?.dataset.saveFavorite) {
+      const entry = todayView.mealEntry(day,action.dataset.saveFavorite);
+      const name = prompt('Name this saved meal',entry.text.slice(0,80))?.trim();
+      if (!name) return;
+      (state.favoriteMeals ??= []).push({name:name.slice(0,100),items:portions(entry)});
+      save(); render(); announce('Meal saved to favorites.'); return;
+    }
+    if (action?.dataset.deleteFavorite !== undefined && confirm('Remove this saved meal?')) {
+      state.favoriteMeals.splice(Number(action.dataset.deleteFavorite),1);
+      save(); render(); return;
+    }
     const button = event.target.closest('[data-remove-snack]');
     if (!button || !confirm('Remove this snack from the log?')) return;
     todayView.removeMeal(day, button.dataset.removeSnack);
@@ -78,7 +123,7 @@ const foodScan = (() => {
       const amount = field.elements.amount.valueAsNumber;
       if (!amount) continue;
       amounts.push(amount);
-      recipe.push({key:'custom',name:field.elements.food.value.trim(),unit:'serving',quantity:1,
+      recipe.push({key:'custom',name:field.elements.food.value.trim(),unit:'serving',quantity:1,source:field.elements.source?.value || 'Unspecified',
         nutrition:Array.from(field.querySelectorAll('[name=nutrient]'),f=>f.value===''?null:f.valueAsNumber)});
     }
     if (!recipe.length || !mealNutrition.validRecipe(recipe)) return alert('Check the food names and enter at least one portion.');
@@ -92,7 +137,7 @@ const foodScan = (() => {
   }
   document.addEventListener('submit',event=>{
     if (event.target.id === 'import-meal') {event.preventDefault(); importReply(event.target);}
-    if (event.target.dataset?.editSnack || ['import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
+    if (event.target.id?.startsWith('favorite-') || event.target.dataset?.editSnack || ['import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
   });
-  return {card: importCard, snacksCard};
+  return {card: importCard, snacksCard, favoritesCard, editCard};
 })();
