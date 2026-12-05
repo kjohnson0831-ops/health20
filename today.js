@@ -108,25 +108,23 @@ const todayView = (() => {
           <input name="portion${i}" type="number" required min="0" max="100"
             step="any" inputmode="decimal" value="${amounts[i]}">
         </label>`).join('');
-      return `<section id="meal-${key}">
-        <h2>${label}</h2>
+      const headline = [totals[0] == null ? '' : formatAmount(totals[0],0)+' kcal',
+        totals[1] == null ? '' : formatAmount(totals[1],1)+' g protein'].filter(Boolean).join(' · ');
+      return `<section id="meal-${key}" class="diary-meal food-entry">
+        <div class="meal-heading"><h2>${label}</h2><small>${entry ? 'Logged' : recipe.length ? 'Planned' : 'Unplanned'}</small></div>
         <p>${esc(description)}</p>
+        ${headline ? `<p class="meal-macros">${headline}</p>` : ''}
         ${editor}
-        ${recipe.length ? `<p class="muted"><strong>${entry ? 'Logged estimate' : 'Planned estimate'}</strong><br>
-          ${nutritionLine(totals)}${partial ? '<br>Missing nutrition values are excluded.' : ''}</p>
-          ${entry
-            ? `${foodScan.editCard(entry,key)}<button type="button" data-remove-meal="${key}">Remove from log</button>`
-            : `<button type="button" class="primary" data-add-meal="${key}">Log this meal</button>`}
-          <details class="meal-portions">
-            <summary>${entry ? 'Edit logged portions' : 'Adjust portions for this log'}</summary>
-            <form data-meal-form="${key}">
-              ${fields}
-              <p class="muted">Enter 0 for ingredients you skipped.</p>
-              <button class="primary">${entry ? 'Update logged meal' : 'Log adjusted meal'}</button>
-            </form>
-          </details>
+        ${entry ? foodScan.editCard(entry,key) : recipe.length ? `<button type="button" class="primary" data-add-meal="${key}">Log this meal</button>` : ''}
+        ${recipe.length ? `<details class="meal-options"><summary>${entry ? 'Meal details &amp; options' : 'Portions &amp; meal plan'}</summary>
+          <p class="muted">${nutritionLine(totals)}${partial ? '<br>Missing nutrition values are excluded.' : ''}</p>
+          ${entry ? `<button type="button" data-remove-meal="${key}">Remove from log</button>` : `
+          <form data-meal-form="${key}">${fields}
+            <p class="muted">Enter 0 for ingredients you skipped.</p>
+            <button class="primary">Log adjusted meal</button></form>`}
           <button type="button" data-meal-editor-open="${key}" ${editor ? 'hidden' : ''}>Edit meal plan</button>
-          ${entry ? '' : check([`${label} completed`], 'm' + week + index + key)}` : (editor ? '' : `<button type="button" data-meal-editor-open="${key}">Plan this meal</button>`)}
+          ${entry ? '' : check([`${label} completed`], 'm' + week + index + key)}</details>` :
+          (editor ? '' : `<button type="button" data-meal-editor-open="${key}">Plan this meal</button>`)}
       </section>`;
     }).join('');
   }

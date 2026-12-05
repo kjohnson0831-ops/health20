@@ -3,13 +3,13 @@ const foodScan = (() => {
   const nutrientKeys = ['caloriesKcal', 'proteinG', 'sodiumMg', 'saturatedFatG', 'fiberG', 'solubleFiberG'];
 
   function importCard() {
-    return `<section class="food-entry"><details><summary>Import from ChatGPT</summary>
+    return `<details name="meal-method"><summary>Import from ChatGPT</summary>
       <p>Send your photo in your Health20 chat, then paste the reply below.</p>
       <a class="import-chat-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
       <form id="import-meal"><label>ChatGPT reply<textarea name="reply" required maxlength="50000" rows="4" placeholder="Paste your ChatGPT reply here"></textarea></label>
         <button class="primary">Review meal</button></form>
       <p role="status" id="import-status"></p><div id="import-review"></div>
-    </details></section>`;
+    </details>`;
   }
 
   function importReply(form) {
@@ -57,15 +57,22 @@ const foodScan = (() => {
 
   function favoritesCard() {
     const meals = Array.isArray(state.favoriteMeals) ? state.favoriteMeals : [];
-    if (!meals.length) return '';
-    return `<section><details><summary>Saved meals</summary>${meals.map((meal,i) =>
+    if (!meals.length) return '<details name="meal-method"><summary>Saved meals</summary><p>Log a meal, then tap Save to favorites to use it again.</p></details>';
+    return `<details name="meal-method"><summary>Saved meals</summary>${meals.map((meal,i) =>
       `<details><summary>${esc(meal.name)} · Log again</summary>${review(meal.items,'favorite-'+i)}
-      <button type="button" data-delete-favorite="${i}">Remove from saved meals</button></details>`).join('')}</details></section>`;
+      <button type="button" data-delete-favorite="${i}">Remove from saved meals</button></details>`).join('')}</details>`;
+  }
+
+  function loggingCard() {
+    return `<section class="food-entry meal-methods"><h2>Log a meal</h2>
+      <details name="meal-method"><summary>Enter food by hand</summary>${review([{name:'',nutrition:[]}], 'manual-log')}</details>
+      ${importCard()}${favoritesCard()}</section>`;
   }
 
   function review(items, id = 'scan-log', editKey = '') {
-    const slots = mealNutrition.slots.map(s=>`<option value="${s.key}">${s.label}${todayView.mealEntry(day,s.key)?' (already logged)':''}</option>`);
-    slots.push('<option value="snack">Snack</option>');
+    const nextSlot = mealNutrition.slots.find(slot => !todayView.mealEntry(day,slot.key))?.key ?? 'snack';
+    const slots = mealNutrition.slots.map(s=>`<option value="${s.key}"${nextSlot === s.key ? ' selected' : ''}>${s.label}${todayView.mealEntry(day,s.key)?' (already logged)':''}</option>`);
+    slots.push(`<option value="snack"${nextSlot === 'snack' ? ' selected' : ''}>Snack</option>`);
     const snack = id === 'snack-log';
     return `<form id="${id}"${editKey ? ' data-edit-snack="' + editKey + '"' : ''}>${editKey ? `<input type="hidden" name="slot" value="${editKey}">` : snack ? '<input type="hidden" name="slot" value="snack">' : `<label>Log to ${days[day]} · ${todayView.weekDate(day)}<select name="slot">${slots.join('')}</select></label>`}
       ${items.map(foodRow).join('')}<button type="button" data-add-food>Add food</button><button class="primary">${editKey ? 'Save changes' : snack ? 'Log snack' : 'Log meal'}</button></form>`;
@@ -79,7 +86,7 @@ const foodScan = (() => {
         ${editCard(entry,key)}
         <button type="button" data-remove-snack="${key}">Remove snack</button></div>`;
     }).join('');
-    return `<section class="food-entry"><h2>Snacks</h2>${rows}
+    return `<section class="food-entry meal-snacks"><h2>Snacks</h2>${rows || '<p class="muted">No snacks logged.</p>'}
       <details><summary>Add snack</summary>${review([{name:'',nutrition:Array(labels.length).fill(null)}], 'snack-log')}</details></section>`;
   }
 
@@ -137,7 +144,7 @@ const foodScan = (() => {
   }
   document.addEventListener('submit',event=>{
     if (event.target.id === 'import-meal') {event.preventDefault(); importReply(event.target);}
-    if (event.target.id?.startsWith('favorite-') || event.target.dataset?.editSnack || ['import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
+    if (event.target.id?.startsWith('favorite-') || event.target.dataset?.editSnack || ['manual-log','import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
   });
-  return {card: importCard, snacksCard, favoritesCard, editCard};
+  return {loggingCard, card: importCard, snacksCard, favoritesCard, editCard};
 })();
