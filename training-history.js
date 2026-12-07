@@ -60,7 +60,7 @@ const trainingHistory = (() => {
     const weekday = new Intl.DateTimeFormat('en-US', {weekday:'long', timeZone:'UTC'}).format(new Date(today + 'T00:00:00Z'));
     const dateLabel = weekday + ', ' + formatDate(today);
     if (activeRoutine() === index) return `<p>Logging this workout for <strong>${dateLabel}</strong>.</p>
-      <button type="button" data-end-session>${hasActivity(index) ? 'Finish workout' : 'Cancel workout'}</button>`;
+      <button class="primary" type="button" data-end-session>Finish workout</button>`;
     return `<button class="primary" type="button" data-start-session>Start this workout</button>
       <p class="muted">Start to log this routine for today, ${dateLabel}.</p>`;
   }
