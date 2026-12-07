@@ -444,7 +444,7 @@ main summary { cursor:pointer; min-height:44px; align-content:center; }
 <script src="progress-charts.js?v=17"></script>
 <script src="progress-import.js?v=35"></script>
 <script src="progress-view.js?v=35"></script>
-<script src="training-history.js?v=26"></script>
+<script src="training-history.js?v=27"></script>
 <script>
 const meals=[['Chicken breast 7 oz; white rice ½ cup; black beans ½ cup; avocado ¼','Salmon 7 oz; boiled yuca ¾ cup; broccoli'],['Lean turkey 7 oz; sweet potato 1 medium; green beans','Chicken 7 oz; white rice ½ cup; red beans ½ cup; salad'],['Extra-lean beef 6 oz; white rice ½ cup; black beans ½ cup','Cod 8 oz; boiled yuca ¾ cup; asparagus; avocado ¼'],['Chicken 7 oz; chickpea pasta 1 cup; spinach and tomatoes','Lean turkey 7 oz; white rice ½ cup; beans ½ cup; broccoli'],['Chicken 7 oz; boiled green plantain; black beans ½ cup','Salmon 7 oz; white rice ½ cup; broccoli; avocado ¼'],['Shrimp 8 oz; white rice ½ cup; black beans ½ cup; cabbage','Chicken 7 oz; boiled yuca ¾ cup; mixed vegetables']];
 const workouts=[['Chest & triceps','Bench press · 3 × 10','Incline dumbbell press · 3 × 12','Cable chest fly · 3 × 12','Rope triceps pushdown · 3 × 12','Overhead triceps extension · 3 × 12'],['Back & biceps','Lat pulldown · 3 × 12','Seated cable row · 3 × 12','Dumbbell row · 3 × 10','Dumbbell curls · 3 × 12','Hammer curls · 3 × 12'],['Cardio & core','Plank · 3 × 30 sec','Dead bugs · 3 × 12','Bird dogs · 3 × 10'],['Legs','Leg press · 3 × 12','Goblet squat · 3 × 12','Leg curls · 3 × 12','Leg extensions · 3 × 12','Calf raises · 3 × 15'],['Shoulders & upper body','Dumbbell shoulder press · 3 × 10','Lateral raises · 3 × 12','Rope face pulls · 3 × 12','Machine chest press · 3 × 12','Cable rows · 3 × 12'],['Cardio & mobility','Hip mobility · 5 min','Upper body stretching · 5 min','Lower body stretching · 5 min']];
@@ -581,7 +581,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)ret
 } else if (b.hasAttribute('data-start-session')) {
   trainingHistory.start(day); render();
 } else if (b.hasAttribute('data-end-session')) {
-  const finished = trainingHistory.hasActivity(day);
+  const finished = true;
   delete state.activeWorkout; save(); render();
   announce(finished ? 'Workout finished.' : 'Workout canceled. Start again when you’re ready.');
 } else if (b.dataset.progressView) {
@@ -620,7 +620,7 @@ if (e.target.id === 'nutrition-date' && todayView.selectDate(e.target.value)) {
 }
 if(e.target.dataset.key){state.checks[e.target.dataset.key]=e.target.checked;trainingHistory.rememberCheck(e.target);
 const endButton = document.querySelector('[data-end-session]');
-if (endButton && e.target.dataset.exerciseCheck) endButton.textContent = trainingHistory.hasActivity(day) ? 'Finish workout' : 'Cancel workout';
+if (endButton && e.target.dataset.exerciseCheck) endButton.textContent = 'Finish workout';
 save()}if(e.target.id==='restore'){try{let x=JSON.parse(await e.target.files[0].text());if(!x.checks||!x.cardio||!Array.isArray(x.logs)||!x.nutrition||!x.logs.every(l=>typeof l.date==='string'&&Number.isFinite(l.id)))throw Error();if(confirm('Replace current data with backup?')){state={...x,mealLog:x.mealLog && typeof x.mealLog==='object' ? x.mealLog : {}};save();render()}}catch{alert('Invalid backup file')}}});document.addEventListener('submit',e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if (e.target.id === 'add-note') {
   const note = data.note.trim().slice(0,160);
   if (!note) return;
