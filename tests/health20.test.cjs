@@ -330,3 +330,21 @@ test('weekly averages use known days per nutrient, with overrides and ingredient
     for (const match of ['2 of 7 days logged','200 kcal','2.5 g','1 day with a value']) assert.ok(weekCard.includes(match));
   `);
 });
+
+test('saving a food directly keeps its portions and leaves the diary untouched', () => {
+  const {run} = app();
+  run(`let submitFavorite;
+    document.addEventListener = (type,fn) => {if(type==='submit') submitFavorite=fn};
+    announce = () => {};
+  `);
+  run(read('food-scan.js').replace('const foodScan =','const savedFoodTest ='));
+  run(`
+    const field = {elements:{food:{value:'Oats'},amount:{valueAsNumber:0.5}},
+      querySelectorAll:()=>[150,5,0,0,4,2].map(n=>({value:String(n),valueAsNumber:n}))};
+    submitFavorite({preventDefault(){},target:{id:'create-favorite',elements:{savedName:{value:'Morning oats'}},querySelectorAll:()=>[field]}});
+    assert.equal(state.favoriteMeals[0].items[0].amount,0.5);
+    assert.equal(state.favoriteMeals[0].items[0].nutrition[5],2);
+    assert.equal(Object.keys(state.mealLog).length,0);
+    assert.ok(savedFoodTest.loggingCard().indexOf('Morning oats') < savedFoodTest.loggingCard().indexOf('Log a meal'));
+  `);
+});

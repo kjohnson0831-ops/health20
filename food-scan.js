@@ -55,11 +55,26 @@ const foodScan = (() => {
       <button type="button" data-save-favorite="${key}">Save to favorites</button>`;
   }
 
+  function saveFavorite(name,items) {
+      const meals = state.favoriteMeals ??= [];
+      const existing = meals.findIndex(meal => meal.name.toLowerCase() === name.slice(0,100).toLowerCase());
+      const record = {name:name.slice(0,100),items};
+      if (existing >= 0) {
+        if (!confirm('Replace the saved meal with this name?')) return;
+        meals[existing] = record;
+      } else meals.push(record);
+      save(); render(); announce('Meal saved to favorites.');
+  }
+
   function favoritesCard() {
     const meals = Array.isArray(state.favoriteMeals) ? state.favoriteMeals : [];
-    return `<section class="food-entry"><h2>Saved meals · ${meals.length}</h2>
-      ${meals.length ? `<label>Find a saved meal<input type="search" id="favorite-search" placeholder="Search meals or ingredients"></label>
-      <p class="muted">Choose a meal to review portions and log it again.</p>
+    return `<section class="food-entry saved-library"><h2>Saved foods &amp; meals</h2>
+      <details><summary>Add a saved food or meal</summary>
+      <form id="create-favorite"><label>Saved name<input required maxlength="100" name="savedName" placeholder="e.g. Blueberry oatmeal"></label>
+      ${foodRow({name:'',nutrition:[]})}<button type="button" data-add-food>Add ingredient</button>
+      <button class="primary">Save for later</button></form></details>
+      ${meals.length ? `<label>Search saved foods and meals<input type="search" id="favorite-search" placeholder="Search meals or ingredients"></label>
+      <p class="muted">Choose a favorite to adjust portions and log it.</p>
       <p id="favorite-empty" hidden>No matching meals.</p>
       ${meals.map((meal,i) => {
         const totals = nutrientKeys.map((_,j) => meal.items.every(item => Number.isFinite(item.nutrition?.[j])) ? meal.items.reduce((sum,item)=>sum+item.nutrition[j]*(item.amount ?? 1),0) : null);
@@ -70,14 +85,14 @@ const foodScan = (() => {
           <button type="button" data-rename-favorite="${i}">Rename saved meal</button>
           <button type="button" data-delete-favorite="${i}">Remove saved meal</button></details>
           <p class="muted">${esc(summary || 'Nutrition not available')}</p></article>`;
-      }).join('')}` : '<p class="muted">No saved meals yet. Log a meal and tap Save to favorites to reuse it here.</p>'}</section>`;
+      }).join('')}` : '<p class="muted">Save a food here or choose Save to favorites on a logged meal.</p>'}</section>`;
   }
 
   function loggingCard() {
-    return `<section class="food-entry meal-methods"><h2>Log a meal</h2>
+    return `${favoritesCard()}<section class="food-entry meal-methods"><h2>Log a meal</h2>
       ${importCard()}
       <details name="meal-method"><summary>Enter food by hand</summary>${review([{name:'',nutrition:[]}], 'manual-log')}</details>
-      </section>${favoritesCard()}`;
+      </section>`;
   }
 
   document.addEventListener('input', event => {
@@ -125,14 +140,7 @@ const foodScan = (() => {
       const entry = todayView.mealEntry(day,action.dataset.saveFavorite);
       const name = prompt('Name this saved meal',entry.text.slice(0,80))?.trim();
       if (!name) return;
-      const meals = state.favoriteMeals ??= [];
-      const existing = meals.findIndex(meal => meal.name.toLowerCase() === name.slice(0,100).toLowerCase());
-      const record = {name:name.slice(0,100),items:portions(entry)};
-      if (existing >= 0) {
-        if (!confirm('Replace the saved meal with this name?')) return;
-        meals[existing] = record;
-      } else meals.push(record);
-      save(); render(); announce('Meal saved to favorites.'); return;
+      saveFavorite(name,portions(entry)); return;
     }
     if (action?.dataset.renameFavorite !== undefined) {
       const meal = state.favoriteMeals[Number(action.dataset.renameFavorite)];
@@ -155,7 +163,7 @@ const foodScan = (() => {
 
   function log(form) {
     const date = todayView.weekDate(day);
-    let key = form.elements.slot.value;
+    let key = form.elements.slot?.value;
     if (key === 'snack') {
       let number = 1;
       while (state.mealLog?.[date]?.['snack-' + number]) number++;
@@ -170,6 +178,11 @@ const foodScan = (() => {
         nutrition:Array.from(field.querySelectorAll('[name=nutrient]'),f=>f.value===''?null:f.valueAsNumber)});
     }
     if (!recipe.length || !mealNutrition.validRecipe(recipe)) return alert('Check the food names and enter at least one portion.');
+    if (form.id === 'create-favorite') {
+      const name = form.elements.savedName.value.trim();
+      if (!name) return alert('Enter a name for this favorite.');
+      return saveFavorite(name,portions({recipe,amounts}));
+    }
     if (form.dataset?.editSnack && !todayView.mealEntry(day,key)) return;
     if (!form.dataset?.editSnack && todayView.mealEntry(day,key) && !confirm('Replace the meal already logged in this slot?')) return;
     state.mealLog ??= {};
@@ -180,7 +193,7 @@ const foodScan = (() => {
   }
   document.addEventListener('submit',event=>{
     if (event.target.id === 'import-meal') {event.preventDefault(); importReply(event.target);}
-    if (event.target.id?.startsWith('favorite-') || event.target.dataset?.editSnack || ['manual-log','import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
+    if (event.target.id?.startsWith('favorite-') || event.target.dataset?.editSnack || ['create-favorite','manual-log','import-log','scan-log','snack-log'].includes(event.target.id)) {event.preventDefault(); log(event.target);}
   });
   return {loggingCard, card: importCard, snacksCard, favoritesCard, editCard};
 })();
