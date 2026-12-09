@@ -244,11 +244,10 @@ const todayView = (() => {
     if (historical || mode === 'week') return card + '</section>';
     return card + `
       <p class="muted">Meal estimates cover the planned ingredients you log. Include unlogged snacks, drinks, and any missing nutrition in your manual daily totals.</p>
-      <details class="meal-portions">
-        <summary>Log steps or daily totals</summary>
+      ${actionPopup('daily-totals','Log steps or daily totals', `
         <p>Enter your full daily total for a nutrient to use it in place of the meal estimate. Leave a field blank to use the estimate again.</p>
         <form id="nutrition">${fields}<button class="primary">Save totals</button></form>
-      </details></section>`;
+      `, 'food-entry')}</section>`;
   }
 
   function notesList() {

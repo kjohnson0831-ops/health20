@@ -3,13 +3,13 @@ const foodScan = (() => {
   const nutrientKeys = ['caloriesKcal', 'proteinG', 'sodiumMg', 'saturatedFatG', 'fiberG', 'solubleFiberG'];
 
   function importCard() {
-    return `<details name="meal-method"><summary>Import from ChatGPT</summary>
+    return actionPopup('import-food','Import from ChatGPT', `
       <p>Send your photo in your Health20 chat, then paste the reply below.</p>
       <a class="import-chat-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
       <form id="import-meal"><label>ChatGPT reply<textarea name="reply" required maxlength="50000" rows="4" placeholder="Paste your ChatGPT reply here"></textarea></label>
         <button class="primary">Review meal</button></form>
       <p role="status" id="import-status"></p><div id="import-review"></div>
-    </details>`;
+    `);
   }
 
   function importReply(form) {
@@ -106,7 +106,7 @@ const foodScan = (() => {
   function loggingCard() {
     return `<section class="food-entry meal-methods"><h2>Log a meal</h2>
       ${importCard()}
-      <details name="meal-method"><summary>Enter food by hand</summary>${review([{name:'',nutrition:[]}], 'manual-log')}</details>
+      ${actionPopup('manual-food','Enter food by hand', `${review([{name:'',nutrition:[]}], 'manual-log')}`, 'food-entry')}
       ${favoritesCard()}</section>`;
   }
 

@@ -107,7 +107,7 @@ const restTimer = (() => {
   });
 
   function card() {
-    return `<details class="rest-timer"><summary>Timer</summary><div class="timer-heading">
+    return actionPopup('workout-timer','Timer', `<div class="timer-heading">
       <select id="timer-mode" aria-label="Timer mode"><option>Countdown</option>
       <option ${mode === 'Stopwatch' ? 'selected' : ''}>Stopwatch</option></select></div>
       <div class="rest-settings"><span id="rest-clock" role="timer" aria-label="Timer reading"></span>
@@ -116,7 +116,7 @@ const restTimer = (() => {
       <label>Sec<input id="timer-sec" type="number" min="0" max="59" step="1" inputmode="numeric" value="${duration % 60}"></label></div></div>
       <span id="rest-status"></span>
       <div class="row"><button type="button" id="rest-toggle" class="primary">Start timer</button>
-      <button type="button" id="rest-reset">Reset</button></div></details>`;
+      <button type="button" id="rest-reset">Reset</button></div>`, 'rest-timer');
   }
   return {card, sync};
 })();

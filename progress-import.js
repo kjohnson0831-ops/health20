@@ -11,13 +11,13 @@ const progressImport = (() => {
   ];
   const allowed = new Set(['date', ...fields.map(([key]) => key)]);
   function card() {
-    return `<details class="food-entry" name="progress-entry"><summary>Import from ChatGPT</summary>
+    return actionPopup('import-readings','Import from ChatGPT', `
       <p>Send your dated measurements or lab results in your Health20 chat and ask for a Progress import. Paste the reply below.</p>
       <a class="import-chat-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
       <form id="progress-paste"><label>ChatGPT reply<textarea required maxlength="50000" rows="4" name="reply"></textarea></label>
       <button>Review readings</button></form>
       <p role="status" id="progress-message"></p><div id="progress-preview"></div>
-    </details>`;
+    `);
   }
   function parse(text) {
     const {readings} = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}')+1));

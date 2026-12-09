@@ -407,7 +407,7 @@ main summary { cursor:pointer; min-height:44px; align-content:center; }
   .food-entry:has(#snack-log) > div + details { margin-top: 8px; }
   section[id^="meal-"] .portion-field { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
-.rest-timer { margin: .75rem 0; }
+.rest-timer { margin: auto; }
 .rest-timer > summary { font-weight: 700; }
 .meal-methods h2,.meal-snacks h2,.meal-heading h2 { margin:0; }
 .meal-methods > details,.meal-options { border-top:1px solid #35483c; margin-top:.5rem; }
@@ -444,14 +444,14 @@ main summary { cursor:pointer; min-height:44px; align-content:center; }
 <div id="nav-items" class="nav-items"></div>
 <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="nav-items" aria-expanded="false">☰ Menu</button>
 </nav><script src="meals.js?v=32"></script>
-<script src="food-scan.js?v=38"></script>
-<script src="today.js?v=34"></script>
-<script src="rest-timer.js?v=31"></script>
-<script src="customize.js?v=28"></script>
+<script src="food-scan.js?v=39"></script>
+<script src="today.js?v=39"></script>
+<script src="rest-timer.js?v=39"></script>
+<script src="customize.js?v=39"></script>
 <script src="meal-editor.js?v=32"></script>
 <script src="progress-charts.js?v=17"></script>
-<script src="progress-import.js?v=35"></script>
-<script src="progress-view.js?v=35"></script>
+<script src="progress-import.js?v=39"></script>
+<script src="progress-view.js?v=39"></script>
 <script src="training-history.js?v=27"></script>
 <script>
 const meals=[['Chicken breast 7 oz; white rice ½ cup; black beans ½ cup; avocado ¼','Salmon 7 oz; boiled yuca ¾ cup; broccoli'],['Lean turkey 7 oz; sweet potato 1 medium; green beans','Chicken 7 oz; white rice ½ cup; red beans ½ cup; salad'],['Extra-lean beef 6 oz; white rice ½ cup; black beans ½ cup','Cod 8 oz; boiled yuca ¾ cup; asparagus; avocado ¼'],['Chicken 7 oz; chickpea pasta 1 cup; spinach and tomatoes','Lean turkey 7 oz; white rice ½ cup; beans ½ cup; broccoli'],['Chicken 7 oz; boiled green plantain; black beans ½ cup','Salmon 7 oz; white rice ½ cup; broccoli; avocado ¼'],['Shrimp 8 oz; white rice ½ cup; black beans ½ cup; cabbage','Chicken 7 oz; boiled yuca ¾ cup; mixed vegetables']];
@@ -507,6 +507,13 @@ document.addEventListener('invalid', event => {
   if (panel) panel.open = true;
 }, true);
 
+function actionPopup(id, title, content, classes = 'food-entry') {
+  return `<button type="button" class="saved-trigger" data-popup="${id}" aria-haspopup="dialog" aria-controls="${id}">${title}</button>
+    <dialog id="${id}" class="saved-library ${classes}" aria-labelledby="${id}-title">
+      <div class="saved-heading"><h2 id="${id}-title">${title}</h2><button type="button" data-close-popup autofocus>Close</button></div>
+      ${content}
+    </dialog>`;
+}
 function render(){let h='<header>HEALTH20</header>';if(tab===0){h+=`<h1>Today</h1><small>${dayLabel(today)}</small>${todayView.nextSteps()}${todayView.notesList()}${todayView.nutritionCard()}<section><small>WEIGHT JOURNEY</small><span class="big">${latest()} lbs</span><p>Goal 200 lbs · ${(220-latest()).toFixed(1)} lbs lost</p><progress max="20" value="${Math.max(0,220-latest())}"></progress></section><section><h2>Weekly cardio</h2>${customize.cardioSummary()}</section>`}if(tab===1){h+='<h1>Meals</h1><small>'+dayLabel(todayView.weekDate(day))+'</small>'+picker()+todayView.confirmation(day)+foodScan.loggingCard();h+='<h2 class="diary-title">Meal diary</h2>'+todayView.mealCards(day)+foodScan.snacksCard(day);h+='<section><details><summary>Food guidelines &amp; snack ideas</summary><h3>Snack ideas</h3><p>Nonfat Greek yogurt 1–2 cups; oatmeal ½ cup dry; protein shake 26–42 g protein; berries 1 cup; unsalted nuts 1 oz; olive oil 1–2 tbsp for cooking.</p><p>Optional breakfast: whole-grain toast with avocado. Unsweetened almond milk works in protein shakes.</p><h3>Food guidelines</h3><p>Choose beans, oats, lean proteins, fish, vegetables and unsaturated oils. White rice, boiled yuca and plantains are allowed. Limit fried foods, butter, fatty meats, processed meats, full-fat cheese, alcohol and high-sodium seasonings.</p><small>Portions are cooked where applicable. Nutrition estimates use rounded generic food values and assumed portions. Brands and preparation vary.</small><br><a class="food-source" href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">USDA FoodData Central</a></details></section>'}if (tab === 2) h += customize.workoutPage();
 if (tab === 3) h += customize.shoppingPage();
 if(tab===4) h+=progressView.page();
@@ -582,9 +589,19 @@ document.addEventListener('keydown', event => {
 
 document.addEventListener('click', event => {
   if (!nav.contains(event.target)) setMenuOpen(false);
+  const dialog = event.target;
+  if (dialog.matches('dialog:has([data-close-popup])')) {
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  }
 });
 
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if (b.dataset.tab !== undefined) {
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if (b.dataset.popup) {
+  b.focus({preventScroll:true});
+  document.getElementById(b.dataset.popup).showModal();
+} else if (b.hasAttribute('data-close-popup')) {
+  b.closest('dialog').close();
+} else if (b.dataset.tab !== undefined) {
   openScreen(Number(b.dataset.tab));
 } else if (b.hasAttribute('data-start-session')) {
   trainingHistory.start(day); render();
@@ -653,11 +670,9 @@ if (e.target.dataset.mealForm) {
   state.nutrition[today]=data;
   save();
   render();
-  const details = document.getElementById('nutrition').closest('details');
-  details.open = true;
-  details.querySelector('button').focus({preventScroll:true});
+  document.querySelector('[data-popup="daily-totals"]').focus({preventScroll:true});
   announce('Daily totals saved.');
-}else if(e.target.id==='log'){let l={date:data.date,id:Date.now()};for(let k of ['weight','sys','dia','pulse','ldl','hdl','chol','tg'])if(data[k])l[k]=Number(data[k]);if(Object.keys(l).length===2){alert('Enter at least one measurement');return}state.logs.push(l);save();render();announce('Measurement saved.');document.querySelector('#measurements > summary').focus({preventScroll:true})}});
+}else if(e.target.id==='log'){let l={date:data.date,id:Date.now()};for(let k of ['weight','sys','dia','pulse','ldl','hdl','chol','tg'])if(data[k])l[k]=Number(data[k]);if(Object.keys(l).length===2){alert('Enter at least one measurement');return}state.logs.push(l);save();render();announce('Measurement saved.');document.querySelector('[data-popup="measurements"]').focus({preventScroll:true})}});
 document.addEventListener('click', event => {
   const button = event.target.closest('button[data-grocery-edit], button[data-grocery-remove], button[data-grocery-undo], button[data-workout-edit], button[data-workout-add], button[data-workout-remove], button[data-workout-cancel]');
   if (button) customize.handleClick(button);

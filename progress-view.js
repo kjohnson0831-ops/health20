@@ -34,14 +34,14 @@ const progressView = (() => {
       .sort((a,b) => b.date.localeCompare(a.date) || b.id-a.id);
     const panel = (view,content) => `<div id="progress-${view}" data-progress-panel="${view}" ${selected === view ? '' : 'hidden'}>${content}</div>`;
     const overview = `<section class="progress-entry"><h2>Add a reading</h2>
-      <details id="measurements" name="progress-entry"><summary>Enter a measurement</summary>${measurementForm()}</details>
+      ${actionPopup('measurements','Enter a measurement', measurementForm())}
       ${progressImport.card()}</section>
       <section><h2>Latest readings</h2>${latestReadings(rows)}</section>`;
     return `<div class="progress-page"><h1>Progress</h1><div class="progress-switch" role="group" aria-label="Progress views">
       ${views.map(view => `<button data-progress-view="${view}" aria-controls="progress-${view}" aria-pressed="${selected === view}">${view}</button>`).join('')}
       </div>${panel('Overview',overview)}${panel('Trends',progressCharts.render())}${panel('History',history(rows))}
-      <section><details><summary>Backup &amp; privacy</summary><p>Your log is stored in this browser. Export a backup before clearing browser data or moving to another device.</p>
-      <button id="export">Export backup</button><label>Restore backup<input type="file" id="restore" accept="application/json"></label></details></section></div>`;
+      <section>${actionPopup('backup-tools','Backup &amp; privacy', `<p>Your log is stored in this browser. Export a backup before clearing browser data or moving to another device.</p>
+      <button id="export">Export backup</button><label>Restore backup<input type="file" id="restore" accept="application/json"></label>`, 'food-entry')}</section></div>`;
   }
 
   function select(view) {

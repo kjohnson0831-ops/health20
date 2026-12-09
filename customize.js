@@ -63,12 +63,12 @@ const customize = (() => {
   function shoppingPage() {
     const groups = groceryGroups();
     return `<h1>Shopping</h1>
-      <section><details><summary>Add a grocery item</summary>
+      <section>${actionPopup('new-grocery','Add a grocery item', `
         <form id="grocery-add" class="edit-form">
           <label>Item name<input type="text" name="item" maxlength="100" required placeholder="e.g., Almond milk"></label>
           <label>Category<select name="group">${groups.map(([name], i) => `<option value="${i}">${esc(name)}</option>`).join('')}</select></label>
           <button class="primary">Add item</button>
-        </form></details>
+        </form>`, 'food-entry')}
       </section>
       <div class="row list-actions">
         <button type="button" data-grocery-edit>${shoppingEdit ? 'Done editing list' : 'Edit grocery list'}</button>
@@ -149,7 +149,7 @@ const customize = (() => {
       const selected = index === day;
       return `<button type="button" data-day="${index}" aria-pressed="${selected}" class="${selected ? 'active' : ''}">${esc(workoutPlan(index).title)}</button>`;
     }).join('');
-    return `<h1>Workout</h1><details><summary>Change routine · ${esc(plan.title)}</summary><div class="routine-picker" role="group" aria-label="Choose a routine">${routines}</div></details>${workoutDraft ? workoutEditor() : showWorkout}
+    return `<h1>Workout</h1>${actionPopup('change-routine',`Change routine · ${esc(plan.title)}`, `<div class="routine-picker" role="group" aria-label="Choose a routine">${routines}</div>`, 'food-entry')}${workoutDraft ? workoutEditor() : showWorkout}
       <section><h2>Weekly cardio</h2>${cardioSummary()}
         ${days.map((label, i) => {
           const {goal} = workoutPlan(i);
@@ -231,7 +231,8 @@ const customize = (() => {
         return;
       }
       render();
-      document.querySelector('#grocery-add').closest('details').open = true;
+      document.querySelector('[data-popup="new-grocery"]').focus({preventScroll:true});
+      document.getElementById('new-grocery').showModal();
       document.querySelector('#grocery-add select').value = String(group);
       focus('#grocery-add [name=item]');
       announce('Item added to shopping.');

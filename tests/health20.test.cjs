@@ -350,6 +350,6 @@ test('saving a food directly keeps its portions and leaves the diary untouched',
     assert.ok(savedForm.includes('Log meal') && !savedForm.includes('data-add-food'));
     assert.ok(markup.split('<form id="manual-log"')[1].split('</form>')[0].includes('data-add-food'));
     assert.ok(markup.indexOf('Log a meal') < markup.indexOf('data-open-favorites'));
-    assert.ok(markup.split('<dialog')[1].split('</dialog>')[0].includes('Morning oats'));
+    assert.ok(markup.split('id="saved-food-dialog"')[1].split('</dialog>')[0].includes('Morning oats'));
   `);
 });
