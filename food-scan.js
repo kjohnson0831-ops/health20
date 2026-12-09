@@ -57,17 +57,39 @@ const foodScan = (() => {
 
   function favoritesCard() {
     const meals = Array.isArray(state.favoriteMeals) ? state.favoriteMeals : [];
-    if (!meals.length) return '<details name="meal-method"><summary>Saved meals</summary><p>Log a meal, then tap Save to favorites to use it again.</p></details>';
-    return `<details name="meal-method"><summary>Saved meals</summary>${meals.map((meal,i) =>
-      `<details><summary>${esc(meal.name)} · Log again</summary>${review(meal.items,'favorite-'+i)}
-      <button type="button" data-delete-favorite="${i}">Remove from saved meals</button></details>`).join('')}</details>`;
+    return `<section class="food-entry"><h2>Saved meals · ${meals.length}</h2>
+      ${meals.length ? `<label>Find a saved meal<input type="search" id="favorite-search" placeholder="Search meals or ingredients"></label>
+      <p class="muted">Choose a meal to review portions and log it again.</p>
+      <p id="favorite-empty" hidden>No matching meals.</p>
+      ${meals.map((meal,i) => {
+        const totals = nutrientKeys.map((_,j) => meal.items.every(item => Number.isFinite(item.nutrition?.[j])) ? meal.items.reduce((sum,item)=>sum+item.nutrition[j]*(item.amount ?? 1),0) : null);
+        const summary = [totals[0] == null ? null : Math.round(totals[0])+' kcal',totals[1] == null ? null : Math.round(totals[1])+' g protein',totals[5] == null ? null : Math.round(totals[5]*10)/10+' g soluble fiber'].filter(Boolean).join(' · ');
+        return `<article data-favorite-row data-search="${esc([meal.name,...meal.items.map(item=>item.name)].join(' ').toLowerCase())}">
+          <details><summary><strong>${esc(meal.name)}</strong> · Log again</summary>
+          ${review(meal.items,'favorite-'+i)}
+          <button type="button" data-rename-favorite="${i}">Rename saved meal</button>
+          <button type="button" data-delete-favorite="${i}">Remove saved meal</button></details>
+          <p class="muted">${esc(summary || 'Nutrition not available')}</p></article>`;
+      }).join('')}` : '<p class="muted">No saved meals yet. Log a meal and tap Save to favorites to reuse it here.</p>'}</section>`;
   }
 
   function loggingCard() {
     return `<section class="food-entry meal-methods"><h2>Log a meal</h2>
+      ${importCard()}
       <details name="meal-method"><summary>Enter food by hand</summary>${review([{name:'',nutrition:[]}], 'manual-log')}</details>
-      ${importCard()}${favoritesCard()}</section>`;
+      </section>${favoritesCard()}`;
   }
+
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'favorite-search') return;
+    const query = event.target.value.trim().toLowerCase();
+    let count = 0;
+    document.querySelectorAll('[data-favorite-row]').forEach(row => {
+      row.hidden = !row.dataset.search.includes(query);
+      if (!row.hidden) count++;
+    });
+    document.getElementById('favorite-empty').hidden = count > 0;
+  });
 
   function review(items, id = 'scan-log', editKey = '') {
     const nextSlot = mealNutrition.slots.find(slot => !todayView.mealEntry(day,slot.key))?.key ?? 'snack';
@@ -103,8 +125,22 @@ const foodScan = (() => {
       const entry = todayView.mealEntry(day,action.dataset.saveFavorite);
       const name = prompt('Name this saved meal',entry.text.slice(0,80))?.trim();
       if (!name) return;
-      (state.favoriteMeals ??= []).push({name:name.slice(0,100),items:portions(entry)});
+      const meals = state.favoriteMeals ??= [];
+      const existing = meals.findIndex(meal => meal.name.toLowerCase() === name.slice(0,100).toLowerCase());
+      const record = {name:name.slice(0,100),items:portions(entry)};
+      if (existing >= 0) {
+        if (!confirm('Replace the saved meal with this name?')) return;
+        meals[existing] = record;
+      } else meals.push(record);
       save(); render(); announce('Meal saved to favorites.'); return;
+    }
+    if (action?.dataset.renameFavorite !== undefined) {
+      const meal = state.favoriteMeals[Number(action.dataset.renameFavorite)];
+      if (!meal) return;
+      const name = prompt('Rename saved meal',meal.name)?.trim();
+      if (!name) return;
+      meal.name = name.slice(0,100);
+      save(); render(); announce('Saved meal renamed.'); return;
     }
     if (action?.dataset.deleteFavorite !== undefined && confirm('Remove this saved meal?')) {
       state.favoriteMeals.splice(Number(action.dataset.deleteFavorite),1);
