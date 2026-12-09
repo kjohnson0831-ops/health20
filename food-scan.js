@@ -126,8 +126,9 @@ const foodScan = (() => {
     const slots = mealNutrition.slots.map(s=>`<option value="${s.key}"${nextSlot === s.key ? ' selected' : ''}>${s.label}${todayView.mealEntry(day,s.key)?' (already logged)':''}</option>`);
     slots.push(`<option value="snack"${nextSlot === 'snack' ? ' selected' : ''}>Snack</option>`);
     const snack = id === 'snack-log';
+    const addFood = id.startsWith('favorite-') ? '' : '<button type="button" data-add-food>Add food</button>';
     return `<form id="${id}"${editKey ? ' data-edit-snack="' + editKey + '"' : ''}>${editKey ? `<input type="hidden" name="slot" value="${editKey}">` : snack ? '<input type="hidden" name="slot" value="snack">' : `<label>Log to ${days[day]} · ${todayView.weekDate(day)}<select name="slot">${slots.join('')}</select></label>`}
-      ${items.map(foodRow).join('')}<button type="button" data-add-food>Add food</button><button class="primary">${editKey ? 'Save changes' : snack ? 'Log snack' : 'Log meal'}</button></form>`;
+      ${items.map(foodRow).join('')}${addFood}<button class="primary">${editKey ? 'Save changes' : snack ? 'Log snack' : 'Log meal'}</button></form>`;
   }
   function snacksCard(index) {
     const date = todayView.weekDate(index);
