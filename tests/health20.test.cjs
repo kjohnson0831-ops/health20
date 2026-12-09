@@ -345,6 +345,8 @@ test('saving a food directly keeps its portions and leaves the diary untouched',
     assert.equal(state.favoriteMeals[0].items[0].amount,0.5);
     assert.equal(state.favoriteMeals[0].items[0].nutrition[5],2);
     assert.equal(Object.keys(state.mealLog).length,0);
-    assert.ok(savedFoodTest.loggingCard().indexOf('Morning oats') < savedFoodTest.loggingCard().indexOf('Log a meal'));
+    const markup = savedFoodTest.loggingCard();
+    assert.ok(markup.indexOf('Log a meal') < markup.indexOf('data-open-favorites'));
+    assert.ok(markup.split('<dialog')[1].split('</dialog>')[0].includes('Morning oats'));
   `);
 });

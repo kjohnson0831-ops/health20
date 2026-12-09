@@ -63,12 +63,27 @@ const foodScan = (() => {
         if (!confirm('Replace the saved meal with this name?')) return;
         meals[existing] = record;
       } else meals.push(record);
-      save(); render(); announce('Meal saved to favorites.');
+      refreshFavorites(); announce('Meal saved to favorites.');
+  }
+
+  function openFavorites() {
+    const dialog = document.getElementById('saved-food-dialog');
+    document.querySelector('[data-open-favorites]').focus();
+    dialog.showModal();
+  }
+
+  function refreshFavorites() {
+    const wasOpen = document.getElementById('saved-food-dialog')?.open;
+    save();
+    render();
+    if (wasOpen) openFavorites();
   }
 
   function favoritesCard() {
     const meals = Array.isArray(state.favoriteMeals) ? state.favoriteMeals : [];
-    return `<section class="food-entry saved-library"><h2>Saved foods &amp; meals</h2>
+    return `<button type="button" class="saved-trigger" data-open-favorites aria-haspopup="dialog" aria-controls="saved-food-dialog">Saved foods &amp; meals</button>
+      <dialog class="food-entry saved-library" id="saved-food-dialog" aria-labelledby="saved-food-title">
+      <div class="saved-heading"><h2 id="saved-food-title">Saved foods &amp; meals</h2><button type="button" data-close-favorites autofocus>Close</button></div>
       <details><summary>Add a saved food or meal</summary>
       <form id="create-favorite"><label>Saved name<input required maxlength="100" name="savedName" placeholder="e.g. Blueberry oatmeal"></label>
       ${foodRow({name:'',nutrition:[]})}<button type="button" data-add-food>Add ingredient</button>
@@ -85,14 +100,14 @@ const foodScan = (() => {
           <button type="button" data-rename-favorite="${i}">Rename saved meal</button>
           <button type="button" data-delete-favorite="${i}">Remove saved meal</button></details>
           <p class="muted">${esc(summary || 'Nutrition not available')}</p></article>`;
-      }).join('')}` : '<p class="muted">Save a food here or choose Save to favorites on a logged meal.</p>'}</section>`;
+      }).join('')}` : '<p class="muted">Save a food here or choose Save to favorites on a logged meal.</p>'}</dialog>`;
   }
 
   function loggingCard() {
-    return `${favoritesCard()}<section class="food-entry meal-methods"><h2>Log a meal</h2>
+    return `<section class="food-entry meal-methods"><h2>Log a meal</h2>
       ${importCard()}
       <details name="meal-method"><summary>Enter food by hand</summary>${review([{name:'',nutrition:[]}], 'manual-log')}</details>
-      </section>`;
+      ${favoritesCard()}</section>`;
   }
 
   document.addEventListener('input', event => {
@@ -129,6 +144,13 @@ const foodScan = (() => {
 
   document.addEventListener('click', event => {
     const action = event.target.closest('button');
+    if (action?.hasAttribute('data-open-favorites')) return openFavorites();
+    if (action?.hasAttribute('data-close-favorites')) return action.closest('dialog').close();
+    if (event.target.id === 'saved-food-dialog') {
+      const rect = event.target.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close();
+      return;
+    }
     if (action?.hasAttribute('data-add-food')) {
       if (action.form.querySelectorAll('fieldset').length >= 20) return alert('Maximum 20 foods per meal.');
       action.insertAdjacentHTML('beforebegin',foodRow({name:'',nutrition:[]}));
@@ -148,11 +170,11 @@ const foodScan = (() => {
       const name = prompt('Rename saved meal',meal.name)?.trim();
       if (!name) return;
       meal.name = name.slice(0,100);
-      save(); render(); announce('Saved meal renamed.'); return;
+      refreshFavorites(); announce('Saved meal renamed.'); return;
     }
     if (action?.dataset.deleteFavorite !== undefined && confirm('Remove this saved meal?')) {
       state.favoriteMeals.splice(Number(action.dataset.deleteFavorite),1);
-      save(); render(); return;
+      refreshFavorites(); return;
     }
     const button = event.target.closest('[data-remove-snack]');
     if (!button || !confirm('Remove this snack from the log?')) return;
